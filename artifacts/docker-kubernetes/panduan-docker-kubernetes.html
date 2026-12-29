@@ -70,6 +70,10 @@ main p, main li, main .callout{max-width:68ch}
   .nav-group{margin:6px 0 2px;width:100%}
   main{padding:36px 22px 120px}
 }
+.skip{position:absolute;left:-9999px;top:0;z-index:99;background:var(--ink);color:#fff;padding:9px 14px;
+  border-radius:0 0 8px 0;font-size:13px;font-weight:600;text-decoration:none}
+.skip:focus{left:0;top:0}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px}
 .progress{position:fixed;top:0;left:0;height:2px;background:var(--ink);width:0;z-index:60;transition:width .1s linear}
 
 /* ---------- typography ---------- */
@@ -276,15 +280,16 @@ details .body{padding-top:10px;font-size:14px;color:#4A4A47}
 </head>
 <body>
 <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+<a class="skip" href="#main">Lompat ke konten</a>
 <div class="progress" id="prog"></div>
 <div class="wrap">
 
-<aside class="side">
+<aside class="side" aria-label="Navigasi bagian panduan">
   <div class="brand">
     <div class="mark"></div>
     <div><b>Container Park</b><span>Docker &amp; Kubernetes, dipahami</span></div>
   </div>
-  <nav class="nav" id="nav">
+  <nav class="nav" id="nav" aria-label="Daftar bagian">
     <a href="#intro"><span class="num">00</span><span>Cara pakai panduan</span></a>
     <div class="nav-group">Fondasi</div>
     <a href="#s1"><span class="num">01</span><span>Mental model container</span></a>
@@ -313,7 +318,7 @@ details .body{padding-top:10px;font-size:14px;color:#4A4A47}
   </div>
 </aside>
 
-<main>
+<main id="main">
 
 <noscript>
   <div class="callout warn" style="margin:0 0 28px">
@@ -1030,12 +1035,12 @@ docker compose down -v        <span class="c"># hentikan + hapus volume (data hi
     <div class="card">
       <div class="btnrow"><span class="tag y">Ingress</span><span class="small">pintu HTTP</span></div>
       <h4 style="margin:10px 0 6px">Routing domain &amp; path ke Service</h4>
-      <p class="small" style="margin:0"><code>api.toko.id &rarr; svc/api</code>, <code>/admin &rarr; svc/admin</code>. Ingress hanya objek konfigurasi; harus ada <em>ingress controller</em> (NGINX, Traefik, Envoy) yang menjalankannya.</p>
+      <p class="small" style="margin:0"><code>api.toko.id &rarr; svc/api</code>, <code>/admin &rarr; svc/admin</code>. Ingress hanya objek konfigurasi; harus ada <em>ingress controller</em> (NGINX, Traefik, Envoy) yang menjalankannya. Catatan: API Ingress sekarang dibekukan &mdash; penerusnya <strong>Gateway API</strong>; pelajari Ingress untuk konsepnya, tapi jangan mengunci arsitektur jangka panjang padanya.</p>
     </div>
     <div class="card">
       <div class="btnrow"><span class="tag n">ConfigMap</span><span class="small">konfigurasi non-rahasia</span></div>
       <h4 style="margin:10px 0 6px">Setting tanpa rebuild image</h4>
-      <p class="small" style="margin:0">Bisa masuk sebagai environment variable atau file yang di-mount. Ubah ConfigMap &rarr; <code>rollout restart</code> agar nilai baru terbaca.</p>
+      <p class="small" style="margin:0">Bisa masuk sebagai environment variable atau file yang di-mount. Untuk <strong>env</strong>, nilai baru hanya terbaca setelah <code>rollout restart</code>. Untuk <strong>file yang di-mount</strong>, kubelet menyinkronkannya sendiri (biasanya &lt; 1 menit) tanpa restart &mdash; aplikasi tetap harus membaca ulang filenya.</p>
     </div>
     <div class="card">
       <div class="btnrow"><span class="tag r">Secret</span><span class="small">rahasia</span></div>
@@ -1189,7 +1194,7 @@ spec:
         <button class="btn ghost" id="lb-kill">Bunuh satu pod, lalu kirim lagi</button>
       </div>
       <div id="lb-pods" class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px"></div>
-      <div class="term" id="lb-term" style="margin-top:14px;min-height:110px"><span class="dim">Setiap kali pod mati, Service otomatis mengeluarkannya dari daftar endpoint.</span></div>
+      <div class="term" id="lb-term" role="status" aria-live="polite" style="margin-top:14px;min-height:110px"><span class="dim">Setiap kali pod mati, Service otomatis mengeluarkannya dari daftar endpoint.</span></div>
     </div>
   </div>
 
@@ -1291,12 +1296,12 @@ kubectl describe deploy/api                              <span class="c"># baca 
         <button class="btn sm ghost" id="kq-scale">scale ke 5</button>
         <button class="btn sm ghost" id="kq-v2">set image :2.0</button>
         <button class="btn sm ghost" id="kq-drain">node-2 not ready</button>
-        <span class="small" id="kube-status">3/3 pod siap</span>
+        <span class="small" id="kube-status" role="status" aria-live="polite">3/3 pod siap</span>
       </div>
 
       <div class="grid g2" style="margin-top:16px" id="kube-nodes"></div>
 
-      <div class="term" id="kube-term" style="margin-top:14px;min-height:260px;max-height:420px"></div>
+      <div class="term" id="kube-term" role="log" aria-live="polite" style="margin-top:14px;min-height:260px;max-height:420px"></div>
       <div class="prompt">
         <span>~/tokopark $</span>
         <input id="kube-in" placeholder="kubectl get pods   (ketik: help)" autocomplete="off" spellcheck="false">
@@ -1365,7 +1370,7 @@ kubectl apply -f app.yaml</pre></div>
       <table style="margin-top:18px">
         <thead><tr><th style="width:26%">Keputusan</th><th>Alasan</th></tr></thead>
         <tbody>
-          <tr><td>Postgres pakai <code>StatefulSet</code> + PVC</td><td>Butuh identitas tetap dan disk yang bertahan saat pod berpindah node</td></tr>
+          <tr><td>Postgres pakai <code>StatefulSet</code> + PVC</td><td>Butuh identitas tetap dan disk yang bertahan. Catatan: disk hanya ikut pindah node kalau StorageClass-nya jaringan (EBS/NFS/Ceph); <code>local-path</code> menempel di node. Satu replika <strong>bukan</strong> HA &mdash; di produksi pakai operator (CloudNativePG, Zalando) atau DB terkelola</td></tr>
           <tr><td>Hanya <code>checkout</code> yang punya HPA</td><td>HPA pada layanan yang trafiknya datar hanya menambah biaya dan kompleksitas</td></tr>
           <tr><td>Katalog pakai Redis</td><td>Query produk dibaca berulang; cache memotong beban database sampai 80%</td></tr>
           <tr><td>Secret untuk kredensial DB</td><td>Jangan pernah menaruh connection string di image atau ConfigMap</td></tr>
@@ -1638,7 +1643,7 @@ kubectl get events --sort-by=.lastTimestamp   <span class="c"># kronologi kejadi
   <div id="quiz" style="margin-top:24px"></div>
   <div class="card" style="margin-top:10px">
     <div class="btnrow" style="justify-content:space-between">
-      <div><strong id="quiz-score">0 / 16 benar</strong><div class="small" id="quiz-note">Pilih satu opsi pada tiap pertanyaan.</div></div>
+      <div><strong id="quiz-score" role="status" aria-live="polite">0 / 16 benar</strong><div class="small" id="quiz-note" aria-live="polite">Pilih satu opsi pada tiap pertanyaan.</div></div>
       <button class="btn ghost" id="quiz-reset">Ulangi kuis</button>
     </div>
   </div>
@@ -1743,15 +1748,33 @@ $$('.reveal').forEach(el=>revObs.observe(el));
 
 const links = $$('#nav a');
 const secs = links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
-const spy = new IntersectionObserver((es)=>{
-  es.forEach(e=>{
-    if(!e.isIntersecting) return;
-    links.forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+e.target.id));
-  });
-},{rootMargin:'-10% 0px -80% 0px', threshold:0});
-secs.forEach(s=>spy.observe(s));
+let spyTick=false;
+function spyUpdate(){
+  const line=140;
+  let current=secs[0];
+  for(let i=0;i<secs.length;i++){
+    if(secs[i].getBoundingClientRect().top - line <= 0) current=secs[i];
+    else break;
+  }
+  links.forEach(a=>a.classList.toggle('on', current && a.getAttribute('href')==='#'+current.id));
+  spyTick=false;
+}
+window.addEventListener('scroll', ()=>{
+  if(spyTick) return; spyTick=true; requestAnimationFrame(spyUpdate);
+}, {passive:true});
+spyUpdate();
+
+/* ---------- tabel: bungkus agar bisa di-scroll di layar sempit ---------- */
+$$('main table').forEach(t=>{
+  if(t.parentElement.classList.contains('tscroll')) return;
+  const w=document.createElement('div');
+  w.className='tscroll';
+  t.parentNode.insertBefore(w,t);
+  w.appendChild(t);
+});
 
 /* ---------- copy buttons ---------- */
+$$('.copy').forEach(b=>b.setAttribute('aria-label','Salin blok kode'));
 $$('.copy').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     const pre = btn.parentElement.querySelector('pre');
@@ -2042,9 +2065,10 @@ const sleep = ms => new Promise(r=>setTimeout(r,ms));
 (function(){
   const go=$('#port-go'); if(!go) return;
   function apply(){
+    let flag='';
     let h=parseInt($('#hp').value,10), c=parseInt($('#cp').value,10);
-    if(!(h>0&&h<65536)) h=8080;
-    if(!(c>0&&c<65536)) c=80;
+    if(!(h>0&&h<65536)){ h=8080; $('#hp').value=h; flag='Port host harus angka 1-65535; dipakai 8080. '; }
+    if(!(c>0&&c<65536)){ c=80; $('#cp').value=c; flag='Port container harus angka 1-65535; dipakai 80. '; }
     $('#hp').value=h; $('#cp').value=c;
     $('#port-url').textContent='localhost:'+h;
     $('#port-proxy').textContent='0.0.0.0:'+h;
@@ -2052,7 +2076,7 @@ const sleep = ms => new Promise(r=>setTimeout(r,ms));
     let note='Permintaan ke <code>localhost:'+h+'</code> diteruskan oleh <code>docker-proxy</code> ke IP container di port '+c+'.';
     if(c!==80 && c!==3000) note += ' Pastikan aplikasi di dalam container benar-benar listen di port '+c+' dan di alamat <code>0.0.0.0</code>, bukan <code>127.0.0.1</code>.';
     if(h<1024) note += ' Port di bawah 1024 hanya perlu hak akses tambahan jika Docker dijalankan rootless; dengan daemon root biasa, -p 80:80 jalan tanpa sudo.';
-    $('#port-note').innerHTML=note;
+    $('#port-note').innerHTML=(flag?'<strong>'+flag+'</strong>':'')+note;
   }
   go.addEventListener('click', apply);
   $('#hp').addEventListener('keydown',e=>{ if(e.key==='Enter') apply(); });
@@ -2389,7 +2413,12 @@ const sleep = ms => new Promise(r=>setTimeout(r,ms));
     const d=document.createElement('div'); if(cls) d.className=cls;
     d.innerHTML=txt; term.appendChild(d); term.scrollTop=term.scrollHeight;
   }
-  function echo(cmd){ out('<span class="in">~/tokopark $ '+cmd+'</span>'); }
+  function echo(cmd){
+    const d=document.createElement('div');
+    const sp=document.createElement('span');
+    sp.className='in'; sp.textContent='~/tokopark $ '+cmd;
+    d.appendChild(sp); term.appendChild(d); term.scrollTop=term.scrollHeight;
+  }
 
   function render(){
     nodesBox.innerHTML = K.nodes.map(n=>{
