@@ -1,8 +1,11 @@
 # Docker & Kubernetes — Panduan Interaktif
 
 Satu file HTML mandiri: **`panduan-docker-kubernetes.html`**. Tidak ada dependency, tidak ada
-request jaringan, tidak ada build step. Buka langsung di browser (klik dua kali), atau sajikan
-lewat server statis apa pun.
+request jaringan, tidak ada build step — tetap jalan sepenuhnya offline.
+
+**Versi online:** <https://jensuid.github.io/containers-park/>
+
+Atau buka lokal: klik dua kali file-nya, atau sajikan lewat server statis apa pun.
 
 ```
 python3 -m http.server 8080     # lalu buka http://localhost:8080/panduan-docker-kubernetes.html
