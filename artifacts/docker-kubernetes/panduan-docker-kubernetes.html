@@ -268,6 +268,89 @@ details .body{padding-top:10px;font-size:14px;color:#4A4A47}
 .race-fill.ct{background:var(--ink)}
 .race-time{font-family:var(--mono);font-size:12px;color:var(--muted)}
 
+/* ---------- search ---------- */
+.search{position:relative;margin:0 0 16px}
+.search input{width:100%;font-family:var(--sans);font-size:13px;padding:9px 46px 9px 11px;
+  border:1px solid var(--line2);border-radius:8px;background:var(--surface);color:var(--ink);appearance:none}
+.search input::placeholder{color:var(--muted)}
+.search input::-webkit-search-cancel-button{display:none}
+.search input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.search .qcount{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-family:var(--mono);
+  font-size:11px;color:var(--muted);pointer-events:none;white-space:nowrap}
+mark.hit{background:#FBEFA8;color:#3E3408;padding:0 2px;border-radius:2px}
+mark.hit.cur{background:var(--ink);color:var(--bg);box-shadow:0 0 0 2px var(--ink)}
+.theme-btn{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;
+  border:1px solid var(--line2);border-radius:7px;background:var(--surface);color:var(--ink);cursor:pointer;
+  transition:background .18s,transform .1s;flex:0 0 auto}
+.theme-btn:hover{background:var(--surface3, #F7F6F3)}
+.theme-btn:active{transform:scale(.94)}
+
+/* ---------- dark mode ---------- */
+html[data-theme="dark"]{
+  --bg:#141413; --surface:#1C1C1A; --ink:#EDEAE3; --ink2:#C6C3BB; --muted:#9B978F;
+  --line:#2C2C29; --line2:#3B3B37;
+  --blue:#93C5EA; --blue-bg:#16303F;
+  --green:#A2D09C; --green-bg:#1D2E1E;
+  --amber:#E7C87E; --amber-bg:#332A12;
+  --red:#EFA9A4; --red-bg:#35201F;
+  --term-bg:#101012; --term-fg:#E8E5DF;
+}
+html[data-theme="dark"] body{
+  background-image:radial-gradient(1200px 600px at 90% -10%, rgba(60,140,200,.08), transparent 60%),
+                   radial-gradient(900px 500px at 0% 30%, rgba(200,150,60,.05), transparent 60%);
+}
+html[data-theme="dark"] aside.side{background:rgba(20,20,19,.78)}
+html[data-theme="dark"] aside.side::-webkit-scrollbar-thumb{background:#2E2E2B}
+html[data-theme="dark"] .nav a{color:#A9A69E}
+html[data-theme="dark"] .nav a:hover{background:#262624}
+html[data-theme="dark"] .nav a.on{background:#20201E;box-shadow:inset 0 0 0 1px var(--line)}
+html[data-theme="dark"] .nav a .num{color:#7E7B74}
+html[data-theme="dark"] .lead{color:#B7B4AC}
+html[data-theme="dark"] mark{background:#3B3115;color:#E8CE8A}
+html[data-theme="dark"] mark.hit{background:#5A4A16;color:#F3E4AE}
+html[data-theme="dark"] mark.hit.cur{background:#EDEAE3;color:#141413;box-shadow:0 0 0 2px #EDEAE3}
+html[data-theme="dark"] ::selection{background:#3B3115}
+html[data-theme="dark"] .callout{background:var(--surface)}
+html[data-theme="dark"] kbd{background:#262624}
+html[data-theme="dark"] code:not(pre code){background:#2A2A26;color:#E7C79B}
+html[data-theme="dark"] table{background:var(--surface)}
+html[data-theme="dark"] th{background:#20201E}
+html[data-theme="dark"] td{border-bottom:1px solid #262624}
+html[data-theme="dark"] tbody tr:hover{background:#20201E}
+html[data-theme="dark"] .btn{color:#141413}
+html[data-theme="dark"] .btn:hover{background:#FFFDF7;border-color:#FFFDF7}
+html[data-theme="dark"] .btn.ghost{background:var(--surface);color:var(--ink)}
+html[data-theme="dark"] .btn.ghost:hover{background:#262624}
+html[data-theme="dark"] .skip{color:#141413}
+html[data-theme="dark"] .sim{background:var(--surface)}
+html[data-theme="dark"] .sim-bar{background:#20201E}
+html[data-theme="dark"] .dots i{background:#3A3A36}
+html[data-theme="dark"] .chip{background:#262624;color:#A9A69E}
+html[data-theme="dark"] .chip:hover{background:#2E2E2B}
+html[data-theme="dark"] .node{background:var(--surface)}
+html[data-theme="dark"] .node.ghost,html[data-theme="dark"] .plane{background:#20201E}
+html[data-theme="dark"] .podchip{background:var(--surface)}
+html[data-theme="dark"] .podchip.run{border-color:#2F4A32;background:#1B2820}
+html[data-theme="dark"] .podchip.pend{border-color:#4A3E1E;background:#2A2313}
+html[data-theme="dark"] .podchip.bad{border-color:#4A2C2A;background:#2E1C1B}
+html[data-theme="dark"] .meter,html[data-theme="dark"] .race-track{background:#2C2C29}
+html[data-theme="dark"] .q{background:var(--surface)}
+html[data-theme="dark"] .opt{background:#20201E}
+html[data-theme="dark"] .opt:hover{background:#262624}
+html[data-theme="dark"] .opt.right{border-color:#2F4A32;background:#1B2820;color:#A8D8A2}
+html[data-theme="dark"] .opt.wrong{border-color:#4A2C2A;background:#2E1C1B;color:#EFA9A4}
+html[data-theme="dark"] details .body,html[data-theme="dark"] .exp{color:#B7B4AC}
+html[data-theme="dark"] .layer{background:var(--surface)}
+html[data-theme="dark"] .layer.rw{background:#262624}
+html[data-theme="dark"] .layer.meta{background:#20201E}
+html[data-theme="dark"] .tag.n{background:#2E2E2B;color:#C6C3BB}
+html[data-theme="dark"] .stage-hl{box-shadow:0 0 0 4px rgba(255,255,255,.09)!important}
+html[data-theme="dark"] .brand .mark{background:#EDEAE3}
+html[data-theme="dark"] .brand .mark:before{border-color:#141413;border-bottom-color:transparent;border-right-color:transparent}
+html[data-theme="dark"] .brand .mark:after{background:#141413}
+html[data-theme="dark"] .theme-btn:hover{background:#262624}
+html[data-theme="dark"] .race-fill.ct{background:#EDEAE3}
+
 /* reveal */
 .reveal{opacity:0;transform:translateY(12px);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1)}
 .reveal.in{opacity:1;transform:none}
@@ -288,6 +371,17 @@ details .body{padding-top:10px;font-size:14px;color:#4A4A47}
   <div class="brand">
     <div class="mark"></div>
     <div><b>Container Park</b><span>Docker &amp; Kubernetes, dipahami</span></div>
+    <button class="theme-btn" id="theme-btn" aria-label="Ganti mode terang atau gelap" aria-pressed="false" title="Mode gelap">
+      <svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true">
+        <circle cx="7.5" cy="7.5" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M7.5 1.3a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/>
+      </svg>
+    </button>
+  </div>
+  <div class="search">
+    <input id="q" type="search" placeholder="Cari di panduan..." autocomplete="off" spellcheck="false"
+           aria-label="Cari di panduan" aria-controls="main">
+    <span class="qcount" id="q-meta" role="status" aria-live="polite"></span>
   </div>
   <nav class="nav" id="nav" aria-label="Daftar bagian">
     <a href="#intro"><span class="num">00</span><span>Cara pakai panduan</span></a>
@@ -2054,7 +2148,7 @@ const sleep = ms => new Promise(r=>setTimeout(r,ms));
     $$('#net-modes .btn').forEach(b=>{
       const on = b.dataset.net===k;
       b.classList.toggle('ghost', !on);
-      b.classList.toggle('btn', on);
+      b.setAttribute('aria-pressed', on ? 'true':'false');
     });
   }
   $$('#net-modes .btn').forEach(b=> b.addEventListener('click', ()=>paint(b.dataset.net)));
@@ -2262,7 +2356,8 @@ volumes:
     $('#svc-yaml').textContent = S[k].yaml;
     $$('#svc-modes .btn').forEach(b=>{
       const on=b.dataset.svc===k;
-      b.classList.toggle('ghost', !on); b.classList.toggle('btn', on);
+      b.classList.toggle('ghost', !on);
+      b.setAttribute('aria-pressed', on ? 'true':'false');
     });
   }
   $$('#svc-modes .btn').forEach(b=> b.addEventListener('click', ()=>paint(b.dataset.svc)));
@@ -2943,6 +3038,116 @@ async function travel(box, pulse, nodes, step, hold){
     log('ok','response kembali ke browser melewati jalur yang sama (terbalik).');
     note.textContent='pod yang dipilih berganti tiap klik — nama Service tetap sama';
     busy=false; btn.disabled=false;
+  });
+})();
+})();
+</script>
+<script>
+(function(){
+'use strict';
+const $ = (s,r)=> (r||document).querySelector(s);
+
+/* ---------- mode gelap ---------- */
+(function(){
+  const root=document.documentElement;
+  const btn=$('#theme-btn');
+  const KEY='cp-theme';
+  function paint(o){ if(btn) btn.setAttribute('aria-pressed', o==='dark' ? 'true':'false'); }
+  function set(t){
+    if(t==='dark') root.setAttribute('data-theme','dark'); else root.removeAttribute('data-theme');
+    paint(t);
+    try{ localStorage.setItem(KEY,t); }catch(e){}
+  }
+  let saved=null;
+  try{ saved=localStorage.getItem(KEY); }catch(e){}
+  const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  if(saved==='dark' || (!saved && sysDark)) set('dark'); else paint('light');
+  if(btn) btn.addEventListener('click', ()=>{ set(root.getAttribute('data-theme')==='dark' ? 'light':'dark'); });
+})();
+
+/* ---------- pencarian dalam halaman ---------- */
+(function(){
+  const input=$('#q'), meta=$('#q-meta'), main=$('#main')||document.querySelector('main');
+  if(!input || !main) return;
+  let marks=[], idx=-1;
+
+  function clearMarks(){
+    marks.forEach(m=>{
+      if(!m.parentNode) return;
+      const tn=document.createTextNode(m.textContent);
+      m.parentNode.replaceChild(tn,m);
+      if(tn.parentNode) tn.parentNode.normalize();
+    });
+    marks=[]; idx=-1;
+  }
+  function textNodes(){
+    const out=[];
+    const walk=document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
+      acceptNode(node){
+        if(!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const p=node.parentElement;
+        if(!p) return NodeFilter.FILTER_REJECT;
+        if(p.closest('script,style,noscript,.copy,.pulse,mark,.term,.prompt')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    let n; while((n=walk.nextNode())) out.push(n);
+    return out;
+  }
+  function run(term){
+    clearMarks();
+    meta.textContent='';
+    if(term.length<2) return;
+    const rx=new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+    textNodes().forEach(node=>{
+      const text=node.nodeValue;
+      rx.lastIndex=0;
+      if(!rx.test(text)) return;
+      rx.lastIndex=0;
+      const frag=document.createDocumentFragment();
+      let last=0, m;
+      while((m=rx.exec(text))!==null){
+        if(m.index>last) frag.appendChild(document.createTextNode(text.slice(last,m.index)));
+        const mk=document.createElement('mark');
+        mk.className='hit'; mk.textContent=m[0];
+        frag.appendChild(mk); marks.push(mk);
+        last=m.index+m[0].length;
+        if(m[0].length===0) rx.lastIndex++;
+        if(marks.length>600) break;
+      }
+      if(last<text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      if(node.parentNode) node.parentNode.replaceChild(frag,node);
+    });
+    if(marks.length){ idx=0; focusMark(); }
+    else meta.textContent='tidak ada';
+  }
+  function focusMark(){
+    marks.forEach((m,i)=>m.classList.toggle('cur', i===idx));
+    if(marks[idx]){
+      marks[idx].scrollIntoView({block:'center', behavior:'smooth'});
+      meta.textContent=(idx+1)+'/'+marks.length;
+    }
+  }
+  let t=null;
+  input.addEventListener('input', ()=>{
+    clearTimeout(t);
+    t=setTimeout(()=>run(input.value.trim()), 220);
+  });
+  input.addEventListener('keydown', e=>{
+    if(e.key==='Enter'){
+      e.preventDefault();
+      if(!marks.length){ run(input.value.trim()); return; }
+      idx = e.shiftKey ? (idx-1+marks.length)%marks.length : (idx+1)%marks.length;
+      focusMark();
+    } else if(e.key==='Escape'){
+      input.value=''; clearMarks(); meta.textContent=''; input.blur();
+    }
+  });
+  document.addEventListener('keydown', e=>{
+    const tag=(e.target && e.target.tagName || '').toLowerCase();
+    if(tag==='input' || tag==='textarea' || e.target.isContentEditable) return;
+    const isK=(e.key==='/' ) || ((e.metaKey||e.ctrlKey) && (e.key||'').toLowerCase()==='k');
+    if(isK){ e.preventDefault(); input.focus(); input.select(); }
   });
 })();
 })();
