@@ -362,6 +362,20 @@ html[data-theme="dark"] .race-fill.ct{background:#EDEAE3}
 html[data-theme="dark"] .gloss .gd{color:#B7B4AC}
 @media (max-width:820px){.gloss{grid-template-columns:1fr}}
 
+a.gref{color:inherit;text-decoration:none;border-bottom:1px dotted var(--line2);cursor:help;
+  transition:color .16s,border-color .16s}
+a.gref:hover{color:var(--blue);border-bottom-color:var(--blue)}
+a.gref:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:3px}
+html[data-theme="dark"] a.gref{border-bottom-color:#4A4A45}
+html[data-theme="dark"] a.gref:hover{color:var(--blue);border-bottom-color:var(--blue)}
+
+.gloss .g:target{background:#EFEDE7;border-radius:6px;
+  box-shadow:-9px 0 0 #EFEDE7, 9px 0 0 #EFEDE7;scroll-margin-top:90px}
+html[data-theme="dark"] .gloss .g:target{background:#23231F;
+  box-shadow:-9px 0 0 #23231F, 9px 0 0 #23231F}
+.gloss .g:target .gt{color:var(--blue)}
+.gloss .g:target .gs{color:var(--blue);border-bottom-color:var(--blue)}
+
 /* reveal */
 .reveal{opacity:0;transform:translateY(12px);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1)}
 .reveal.in{opacity:1;transform:none}
@@ -1847,80 +1861,80 @@ minikube dashboard</code></pre></div>
   </div>
 
   <div class="gloss">
-    <div class="g"><div class="gt">ADD<a class="gs" href="#s03">&sect;03</a></div><div class="gd">Instruksi Dockerfile yang menyalin file atau URL ke dalam image. Membentuk layer, sama seperti COPY.</div></div>
-    <div class="g"><div class="gt">Affinity / anti-affinity<a class="gs" href="#s15">&sect;15</a></div><div class="gd">Aturan penempatan pod ke node: "lebih suka di node ini" atau "jangan satu node dengan pod itu".</div></div>
-    <div class="g"><div class="gt">Bind mount<a class="gs" href="#s05">&sect;05</a></div><div class="gd">Memetakan folder host langsung ke container. Dipakai saat development agar kode bisa diubah tanpa rebuild.</div></div>
-    <div class="g"><div class="gt">Bridge network<a class="gs" href="#s06">&sect;06</a></div><div class="gd">Jaringan virtual default Docker. Terisolasi, tetapi tanpa DNS antar-container.</div></div>
-    <div class="g"><div class="gt">Cache layer<a class="gs" href="#s03">&sect;03</a></div><div class="gd">Layer hasil build sebelumnya yang dipakai ulang. Hash-nya = layer induk + instruksi.</div></div>
-    <div class="g"><div class="gt">cgroups<a class="gs" href="#s01">&sect;01</a></div><div class="gd">Mekanisme kernel yang membatasi dan menghitung pemakaian CPU/memori sebuah proses.</div></div>
-    <div class="g"><div class="gt">cloud-controller-manager<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Komponen control plane yang menjembatani Kubernetes dengan penyedia cloud (LoadBalancer, disk, node).</div></div>
-    <div class="g"><div class="gt">ClusterIP<a class="gs" href="#s11">&sect;11</a></div><div class="gd">Tipe Service default: hanya bisa diakses dari dalam cluster.</div></div>
-    <div class="g"><div class="gt">CNI<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Plugin jaringan Kubernetes (Calico, Cilium) yang mengatur IP pod dan NetworkPolicy.</div></div>
-    <div class="g"><div class="gt">ConfigMap<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Objek untuk konfigurasi non-rahasia: masuk sebagai environment variable atau file ter-mount.</div></div>
-    <div class="g"><div class="gt">Container<a class="gs" href="#s02">&sect;02</a></div><div class="gd">Image yang sedang berjalan: image + lapisan tulis + proses + konfigurasi runtime.</div></div>
-    <div class="g"><div class="gt">containerd<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Container runtime yang dipakai Kubernetes lewat antarmuka CRI.</div></div>
-    <div class="g"><div class="gt">Control loop<a class="gs" href="#s08">&sect;08</a></div><div class="gd">Mekanisme yang terus membandingkan kondisi nyata dengan kondisi yang kamu inginkan.</div></div>
-    <div class="g"><div class="gt">COPY<a class="gs" href="#s03">&sect;03</a></div><div class="gd">Menyalin file dari konteks build ke dalam image. Membentuk layer.</div></div>
-    <div class="g"><div class="gt">CoreDNS<a class="gs" href="#s11">&sect;11</a></div><div class="gd">Addon yang melayani DNS internal cluster, mis. api.default.svc.cluster.local.</div></div>
-    <div class="g"><div class="gt">CrashLoopBackOff<a class="gs" href="#s15">&sect;15</a></div><div class="gd">Status pod yang container-nya gagal terus-menerus lalu di-restart berulang.</div></div>
-    <div class="g"><div class="gt">CRI<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Antarmuka standar antara kubelet dan container runtime.</div></div>
-    <div class="g"><div class="gt">CronJob<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Objek yang menjalankan Job sesuai jadwal cron.</div></div>
-    <div class="g"><div class="gt">DaemonSet<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Menjamin satu pod berjalan di setiap node — untuk agen seperti CNI, log collector, node-exporter.</div></div>
-    <div class="g"><div class="gt">Deployment<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Objek pengelola ReplicaSet: mengatur jumlah replika, rolling update, dan rollback.</div></div>
-    <div class="g"><div class="gt">desired state<a class="gs" href="#s08">&sect;08</a></div><div class="gd">Kondisi akhir yang kamu deklarasikan. Kubernetes terus bergerak ke sana sampai tercapai.</div></div>
-    <div class="g"><div class="gt">Docker daemon<a class="gs" href="#s02">&sect;02</a></div><div class="gd">dockerd — layanan latar yang benar-benar membuat container. CLI hanya kliennya.</div></div>
-    <div class="g"><div class="gt">Dockerfile<a class="gs" href="#s03">&sect;03</a></div><div class="gd">Resep untuk membangun image: urutan instruksi FROM, WORKDIR, COPY, RUN, CMD.</div></div>
-    <div class="g"><div class="gt">etcd<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Key-value store tempat seluruh state cluster disimpan — satu-satunya sumber kebenaran.</div></div>
-    <div class="g"><div class="gt">Eviction<a class="gs" href="#s15">&sect;15</a></div><div class="gd">Pod dikorbankan oleh node saat memori atau disk menipis.</div></div>
-    <div class="g"><div class="gt">Gateway API<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Penerus API Ingress untuk routing L7. Ingress sendiri kini dibekukan.</div></div>
-    <div class="g"><div class="gt">Healthcheck (Compose)<a class="gs" href="#s07">&sect;07</a></div><div class="gd">Perintah yang menentukan sebuah service benar-benar siap; dipakai depends_on: condition: service_healthy.</div></div>
-    <div class="g"><div class="gt">Helm<a class="gs" href="#s18">&sect;18</a></div><div class="gd">Manajer paket untuk manifest Kubernetes.</div></div>
-    <div class="g"><div class="gt">Host network<a class="gs" href="#s06">&sect;06</a></div><div class="gd">--network host: container memakai network namespace mesin, jadi tidak ada isolasi jaringan.</div></div>
-    <div class="g"><div class="gt">HPA<a class="gs" href="#s10">&sect;10</a></div><div class="gd">HorizontalPodAutoscaler — menambah atau mengurangi replika berdasarkan metrik.</div></div>
-    <div class="g"><div class="gt">Image<a class="gs" href="#s02">&sect;02</a></div><div class="gd">Template read-only berisi layer filesystem + metadata (CMD, ENV, EXPOSE).</div></div>
-    <div class="g"><div class="gt">Ingress<a class="gs" href="#s11">&sect;11</a></div><div class="gd">Aturan routing HTTP berdasarkan domain dan path ke Service. Butuh ingress controller.</div></div>
-    <div class="g"><div class="gt">Ingress controller<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Implementasi yang benar-benar menjalankan Ingress: nginx, Traefik, Envoy.</div></div>
-    <div class="g"><div class="gt">Job<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Menjalankan pod sampai berhasil lalu berhenti. Untuk tugas sekali jalan seperti migrasi data.</div></div>
-    <div class="g"><div class="gt">kube-apiserver<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Satu-satunya pintu REST ke cluster: memvalidasi lalu menyimpan ke etcd.</div></div>
-    <div class="g"><div class="gt">kube-controller-manager<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Menjalankan control loop bawaan: Deployment, ReplicaSet, Job, Node controller.</div></div>
-    <div class="g"><div class="gt">kube-proxy<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Menerjemahkan objek Service menjadi aturan iptables/IPVS di setiap node.</div></div>
-    <div class="g"><div class="gt">kube-scheduler<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Memilih node untuk pod baru berdasarkan requests, taint, dan affinity.</div></div>
-    <div class="g"><div class="gt">kubeconfig<a class="gs" href="#s16">&sect;16</a></div><div class="gd">File konfigurasi berisi alamat cluster dan kredensial untuk kubectl.</div></div>
-    <div class="g"><div class="gt">kubectl<a class="gs" href="#s16">&sect;16</a></div><div class="gd">CLI utama Kubernetes.</div></div>
-    <div class="g"><div class="gt">kubelet<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Agen di setiap node: menyalakan container, menjalankan probe, melapor status.</div></div>
-    <div class="g"><div class="gt">Kubernetes node<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Mesin worker tempat pod berjalan.</div></div>
-    <div class="g"><div class="gt">Layer<a class="gs" href="#s03">&sect;03</a></div><div class="gd">Satu lapisan filesystem read-only hasil RUN, COPY, atau ADD.</div></div>
-    <div class="g"><div class="gt">Limits<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Batas keras CPU/memori. Melewati limits.memory membuat container dibunuh (OOMKilled).</div></div>
-    <div class="g"><div class="gt">Liveness probe<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Pemeriksaan yang me-restart container bila gagal berulang.</div></div>
-    <div class="g"><div class="gt">LoadBalancer<a class="gs" href="#s11">&sect;11</a></div><div class="gd">Tipe Service yang meminta penyedia cloud membuat load balancer dengan IP publik.</div></div>
-    <div class="g"><div class="gt">maxSurge / maxUnavailable<a class="gs" href="#s12">&sect;12</a></div><div class="gd">Seberapa banyak pod lebih atau kurang yang boleh ada selama rolling update.</div></div>
-    <div class="g"><div class="gt">metrics-server<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Sumber metrik CPU/memori untuk HPA dan kubectl top.</div></div>
-    <div class="g"><div class="gt">Multi-stage build<a class="gs" href="#s03">&sect;03</a></div><div class="gd">Beberapa tahap FROM dalam satu Dockerfile, supaya alat build dan devDependencies tidak ikut ke image akhir.</div></div>
-    <div class="g"><div class="gt">Namespace (Kubernetes)<a class="gs" href="#s14">&sect;14</a></div><div class="gd">Pembagian logis cluster untuk isolasi, quota, dan RBAC.</div></div>
-    <div class="g"><div class="gt">Namespaces (Linux)<a class="gs" href="#s01">&sect;01</a></div><div class="gd">Isolasi kernel (pid, net, mnt, uts, ipc) yang membuat container merasa sendirian.</div></div>
-    <div class="g"><div class="gt">NodePort<a class="gs" href="#s11">&sect;11</a></div><div class="gd">Tipe Service yang membuka port 30000–32767 di setiap node.</div></div>
-    <div class="g"><div class="gt">OOMKilled<a class="gs" href="#s15">&sect;15</a></div><div class="gd">Container dibunuh kernel karena melewati limits.memory — exit code 137.</div></div>
-    <div class="g"><div class="gt">OverlayFS<a class="gs" href="#s01">&sect;01</a></div><div class="gd">Filesystem berlapis: image read-only ditumpuk dengan satu lapisan tulis container.</div></div>
-    <div class="g"><div class="gt">Pod<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Unit terkecil yang dijadwalkan: satu atau beberapa container yang berbagi IP dan volume.</div></div>
-    <div class="g"><div class="gt">Port mapping<a class="gs" href="#s06">&sect;06</a></div><div class="gd">-p host:container. Satu port host hanya boleh dipakai satu container.</div></div>
-    <div class="g"><div class="gt">PV<a class="gs" href="#s10">&sect;10</a></div><div class="gd">PersistentVolume — disk nyata yang disediakan untuk cluster.</div></div>
-    <div class="g"><div class="gt">PVC<a class="gs" href="#s10">&sect;10</a></div><div class="gd">PersistentVolumeClaim — permintaan penyimpanan dari sebuah pod.</div></div>
-    <div class="g"><div class="gt">QoS<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Kelas kualitas layanan pod (Guaranteed, Burstable, BestEffort) yang menentukan siapa di-evict lebih dulu.</div></div>
-    <div class="g"><div class="gt">RBAC<a class="gs" href="#s18">&sect;18</a></div><div class="gd">Kontrol akses berbasis peran: siapa boleh melakukan apa di cluster.</div></div>
-    <div class="g"><div class="gt">Readiness probe<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Menentukan pod boleh menerima trafik. Gagal = dikeluarkan dari daftar endpoint Service.</div></div>
-    <div class="g"><div class="gt">Registry<a class="gs" href="#s02">&sect;02</a></div><div class="gd">Gudang image: Docker Hub, GitHub Container Registry, AWS ECR.</div></div>
-    <div class="g"><div class="gt">ReplicaSet<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Menjaga jumlah pod tetap sesuai keinginan. Dibuat dan diatur oleh Deployment.</div></div>
-    <div class="g"><div class="gt">requests<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Resource yang dipesan pod. Dipakai scheduler untuk memilih node dan jadi dasar perhitungan HPA.</div></div>
-    <div class="g"><div class="gt">Rolling update<a class="gs" href="#s12">&sect;12</a></div><div class="gd">Mengganti pod lama dengan yang baru satu per satu tanpa downtime.</div></div>
-    <div class="g"><div class="gt">Secret<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Objek untuk data rahasia. Secara default hanya base64, bukan enkripsi.</div></div>
-    <div class="g"><div class="gt">Service<a class="gs" href="#s11">&sect;11</a></div><div class="gd">IP virtual + nama DNS stabil yang memilih pod lewat selector.</div></div>
-    <div class="g"><div class="gt">ServiceAccount<a class="gs" href="#s18">&sect;18</a></div><div class="gd">Identitas yang dipakai proses di dalam pod saat mengakses API Kubernetes.</div></div>
-    <div class="g"><div class="gt">Startup probe<a class="gs" href="#s14">&sect;14</a></div><div class="gd">Memberi waktu bagi aplikasi berat (mis. pemuat model ML) sebelum liveness probe mulai bekerja.</div></div>
-    <div class="g"><div class="gt">StatefulSet<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Pod dengan nama dan disk yang tetap: db-0, db-1, masing-masing punya PVC sendiri.</div></div>
-    <div class="g"><div class="gt">StorageClass<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Cetakan yang membuat PersistentVolume otomatis.</div></div>
-    <div class="g"><div class="gt">Taint / Toleration<a class="gs" href="#s14">&sect;14</a></div><div class="gd">Penanda pada node agar pod tertentu tidak masuk, dan izin bagi pod yang boleh mengabaikannya.</div></div>
-    <div class="g"><div class="gt">tmpfs<a class="gs" href="#s05">&sect;05</a></div><div class="gd">Volume di RAM yang hilang begitu container berhenti.</div></div>
-    <div class="g"><div class="gt">Volume<a class="gs" href="#s05">&sect;05</a></div><div class="gd">Penyimpanan di luar siklus hidup container — data bertahan saat container dihapus.</div></div>
+    <div class="g" id="gl-add" data-alias=""><div class="gt">ADD<a class="gs" href="#s03">&sect;03</a></div><div class="gd">Instruksi Dockerfile yang menyalin file atau URL ke dalam image. Membentuk layer, sama seperti COPY.</div></div>
+    <div class="g" id="gl-affinity-anti-affinity" data-alias="affinity"><div class="gt">Affinity / anti-affinity<a class="gs" href="#s15">&sect;15</a></div><div class="gd">Aturan penempatan pod ke node: "lebih suka di node ini" atau "jangan satu node dengan pod itu".</div></div>
+    <div class="g" id="gl-bind-mount" data-alias="bind mount"><div class="gt">Bind mount<a class="gs" href="#s05">&sect;05</a></div><div class="gd">Memetakan folder host langsung ke container. Dipakai saat development agar kode bisa diubah tanpa rebuild.</div></div>
+    <div class="g" id="gl-bridge-network" data-alias="bridge"><div class="gt">Bridge network<a class="gs" href="#s06">&sect;06</a></div><div class="gd">Jaringan virtual default Docker. Terisolasi, tetapi tanpa DNS antar-container.</div></div>
+    <div class="g" id="gl-cache-layer" data-alias="cache layer"><div class="gt">Cache layer<a class="gs" href="#s03">&sect;03</a></div><div class="gd">Layer hasil build sebelumnya yang dipakai ulang. Hash-nya = layer induk + instruksi.</div></div>
+    <div class="g" id="gl-cgroups" data-alias="cgroups"><div class="gt">cgroups<a class="gs" href="#s01">&sect;01</a></div><div class="gd">Mekanisme kernel yang membatasi dan menghitung pemakaian CPU/memori sebuah proses.</div></div>
+    <div class="g" id="gl-cloud-controller-manager" data-alias=""><div class="gt">cloud-controller-manager<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Komponen control plane yang menjembatani Kubernetes dengan penyedia cloud (LoadBalancer, disk, node).</div></div>
+    <div class="g" id="gl-clusterip" data-alias="ClusterIP"><div class="gt">ClusterIP<a class="gs" href="#s11">&sect;11</a></div><div class="gd">Tipe Service default: hanya bisa diakses dari dalam cluster.</div></div>
+    <div class="g" id="gl-cni" data-alias="CNI"><div class="gt">CNI<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Plugin jaringan Kubernetes (Calico, Cilium) yang mengatur IP pod dan NetworkPolicy.</div></div>
+    <div class="g" id="gl-configmap" data-alias="ConfigMap"><div class="gt">ConfigMap<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Objek untuk konfigurasi non-rahasia: masuk sebagai environment variable atau file ter-mount.</div></div>
+    <div class="g" id="gl-container" data-alias=""><div class="gt">Container<a class="gs" href="#s02">&sect;02</a></div><div class="gd">Image yang sedang berjalan: image + lapisan tulis + proses + konfigurasi runtime.</div></div>
+    <div class="g" id="gl-containerd" data-alias=""><div class="gt">containerd<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Container runtime yang dipakai Kubernetes lewat antarmuka CRI.</div></div>
+    <div class="g" id="gl-control-loop" data-alias="control loop"><div class="gt">Control loop<a class="gs" href="#s08">&sect;08</a></div><div class="gd">Mekanisme yang terus membandingkan kondisi nyata dengan kondisi yang kamu inginkan.</div></div>
+    <div class="g" id="gl-copy" data-alias=""><div class="gt">COPY<a class="gs" href="#s03">&sect;03</a></div><div class="gd">Menyalin file dari konteks build ke dalam image. Membentuk layer.</div></div>
+    <div class="g" id="gl-coredns" data-alias="CoreDNS"><div class="gt">CoreDNS<a class="gs" href="#s11">&sect;11</a></div><div class="gd">Addon yang melayani DNS internal cluster, mis. api.default.svc.cluster.local.</div></div>
+    <div class="g" id="gl-crashloopbackoff" data-alias="CrashLoopBackOff"><div class="gt">CrashLoopBackOff<a class="gs" href="#s15">&sect;15</a></div><div class="gd">Status pod yang container-nya gagal terus-menerus lalu di-restart berulang.</div></div>
+    <div class="g" id="gl-cri" data-alias="CRI"><div class="gt">CRI<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Antarmuka standar antara kubelet dan container runtime.</div></div>
+    <div class="g" id="gl-cronjob" data-alias="CronJob"><div class="gt">CronJob<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Objek yang menjalankan Job sesuai jadwal cron.</div></div>
+    <div class="g" id="gl-daemonset" data-alias="DaemonSet"><div class="gt">DaemonSet<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Menjamin satu pod berjalan di setiap node — untuk agen seperti CNI, log collector, node-exporter.</div></div>
+    <div class="g" id="gl-deployment" data-alias=""><div class="gt">Deployment<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Objek pengelola ReplicaSet: mengatur jumlah replika, rolling update, dan rollback.</div></div>
+    <div class="g" id="gl-desired-state" data-alias="desired state"><div class="gt">desired state<a class="gs" href="#s08">&sect;08</a></div><div class="gd">Kondisi akhir yang kamu deklarasikan. Kubernetes terus bergerak ke sana sampai tercapai.</div></div>
+    <div class="g" id="gl-docker-daemon" data-alias="dockerd|docker daemon"><div class="gt">Docker daemon<a class="gs" href="#s02">&sect;02</a></div><div class="gd">dockerd — layanan latar yang benar-benar membuat container. CLI hanya kliennya.</div></div>
+    <div class="g" id="gl-dockerfile" data-alias="Dockerfile"><div class="gt">Dockerfile<a class="gs" href="#s03">&sect;03</a></div><div class="gd">Resep untuk membangun image: urutan instruksi FROM, WORKDIR, COPY, RUN, CMD.</div></div>
+    <div class="g" id="gl-etcd" data-alias="etcd"><div class="gt">etcd<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Key-value store tempat seluruh state cluster disimpan — satu-satunya sumber kebenaran.</div></div>
+    <div class="g" id="gl-eviction" data-alias="eviction"><div class="gt">Eviction<a class="gs" href="#s15">&sect;15</a></div><div class="gd">Pod dikorbankan oleh node saat memori atau disk menipis.</div></div>
+    <div class="g" id="gl-gateway-api" data-alias="Gateway API"><div class="gt">Gateway API<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Penerus API Ingress untuk routing L7. Ingress sendiri kini dibekukan.</div></div>
+    <div class="g" id="gl-healthcheck-compose" data-alias="healthcheck"><div class="gt">Healthcheck (Compose)<a class="gs" href="#s07">&sect;07</a></div><div class="gd">Perintah yang menentukan sebuah service benar-benar siap; dipakai depends_on: condition: service_healthy.</div></div>
+    <div class="g" id="gl-helm" data-alias="Helm"><div class="gt">Helm<a class="gs" href="#s18">&sect;18</a></div><div class="gd">Manajer paket untuk manifest Kubernetes.</div></div>
+    <div class="g" id="gl-host-network" data-alias="--network host"><div class="gt">Host network<a class="gs" href="#s06">&sect;06</a></div><div class="gd">--network host: container memakai network namespace mesin, jadi tidak ada isolasi jaringan.</div></div>
+    <div class="g" id="gl-hpa" data-alias="HPA"><div class="gt">HPA<a class="gs" href="#s10">&sect;10</a></div><div class="gd">HorizontalPodAutoscaler — menambah atau mengurangi replika berdasarkan metrik.</div></div>
+    <div class="g" id="gl-image" data-alias=""><div class="gt">Image<a class="gs" href="#s02">&sect;02</a></div><div class="gd">Template read-only berisi layer filesystem + metadata (CMD, ENV, EXPOSE).</div></div>
+    <div class="g" id="gl-ingress" data-alias="Ingress"><div class="gt">Ingress<a class="gs" href="#s11">&sect;11</a></div><div class="gd">Aturan routing HTTP berdasarkan domain dan path ke Service. Butuh ingress controller.</div></div>
+    <div class="g" id="gl-ingress-controller" data-alias="ingress controller"><div class="gt">Ingress controller<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Implementasi yang benar-benar menjalankan Ingress: nginx, Traefik, Envoy.</div></div>
+    <div class="g" id="gl-job" data-alias=""><div class="gt">Job<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Menjalankan pod sampai berhasil lalu berhenti. Untuk tugas sekali jalan seperti migrasi data.</div></div>
+    <div class="g" id="gl-kube-apiserver" data-alias="kube-apiserver"><div class="gt">kube-apiserver<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Satu-satunya pintu REST ke cluster: memvalidasi lalu menyimpan ke etcd.</div></div>
+    <div class="g" id="gl-kube-controller-manager" data-alias="kube-controller-manager"><div class="gt">kube-controller-manager<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Menjalankan control loop bawaan: Deployment, ReplicaSet, Job, Node controller.</div></div>
+    <div class="g" id="gl-kube-proxy" data-alias="kube-proxy"><div class="gt">kube-proxy<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Menerjemahkan objek Service menjadi aturan iptables/IPVS di setiap node.</div></div>
+    <div class="g" id="gl-kube-scheduler" data-alias="kube-scheduler"><div class="gt">kube-scheduler<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Memilih node untuk pod baru berdasarkan requests, taint, dan affinity.</div></div>
+    <div class="g" id="gl-kubeconfig" data-alias="kubeconfig"><div class="gt">kubeconfig<a class="gs" href="#s16">&sect;16</a></div><div class="gd">File konfigurasi berisi alamat cluster dan kredensial untuk kubectl.</div></div>
+    <div class="g" id="gl-kubectl" data-alias=""><div class="gt">kubectl<a class="gs" href="#s16">&sect;16</a></div><div class="gd">CLI utama Kubernetes.</div></div>
+    <div class="g" id="gl-kubelet" data-alias="kubelet"><div class="gt">kubelet<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Agen di setiap node: menyalakan container, menjalankan probe, melapor status.</div></div>
+    <div class="g" id="gl-kubernetes-node" data-alias=""><div class="gt">Kubernetes node<a class="gs" href="#s09">&sect;09</a></div><div class="gd">Mesin worker tempat pod berjalan.</div></div>
+    <div class="g" id="gl-layer" data-alias=""><div class="gt">Layer<a class="gs" href="#s03">&sect;03</a></div><div class="gd">Satu lapisan filesystem read-only hasil RUN, COPY, atau ADD.</div></div>
+    <div class="g" id="gl-limits" data-alias=""><div class="gt">Limits<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Batas keras CPU/memori. Melewati limits.memory membuat container dibunuh (OOMKilled).</div></div>
+    <div class="g" id="gl-liveness-probe" data-alias="liveness probe"><div class="gt">Liveness probe<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Pemeriksaan yang me-restart container bila gagal berulang.</div></div>
+    <div class="g" id="gl-loadbalancer" data-alias="LoadBalancer"><div class="gt">LoadBalancer<a class="gs" href="#s11">&sect;11</a></div><div class="gd">Tipe Service yang meminta penyedia cloud membuat load balancer dengan IP publik.</div></div>
+    <div class="g" id="gl-maxsurge-maxunavailable" data-alias="maxSurge|maxUnavailable"><div class="gt">maxSurge / maxUnavailable<a class="gs" href="#s12">&sect;12</a></div><div class="gd">Seberapa banyak pod lebih atau kurang yang boleh ada selama rolling update.</div></div>
+    <div class="g" id="gl-metrics-server" data-alias="metrics-server"><div class="gt">metrics-server<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Sumber metrik CPU/memori untuk HPA dan kubectl top.</div></div>
+    <div class="g" id="gl-multi-stage-build" data-alias="multi-stage"><div class="gt">Multi-stage build<a class="gs" href="#s03">&sect;03</a></div><div class="gd">Beberapa tahap FROM dalam satu Dockerfile, supaya alat build dan devDependencies tidak ikut ke image akhir.</div></div>
+    <div class="g" id="gl-namespace-kubernetes" data-alias=""><div class="gt">Namespace (Kubernetes)<a class="gs" href="#s14">&sect;14</a></div><div class="gd">Pembagian logis cluster untuk isolasi, quota, dan RBAC.</div></div>
+    <div class="g" id="gl-namespaces-linux" data-alias="namespaces"><div class="gt">Namespaces (Linux)<a class="gs" href="#s01">&sect;01</a></div><div class="gd">Isolasi kernel (pid, net, mnt, uts, ipc) yang membuat container merasa sendirian.</div></div>
+    <div class="g" id="gl-nodeport" data-alias="NodePort"><div class="gt">NodePort<a class="gs" href="#s11">&sect;11</a></div><div class="gd">Tipe Service yang membuka port 30000–32767 di setiap node.</div></div>
+    <div class="g" id="gl-oomkilled" data-alias="OOMKilled"><div class="gt">OOMKilled<a class="gs" href="#s15">&sect;15</a></div><div class="gd">Container dibunuh kernel karena melewati limits.memory — exit code 137.</div></div>
+    <div class="g" id="gl-overlayfs" data-alias="overlayfs"><div class="gt">OverlayFS<a class="gs" href="#s01">&sect;01</a></div><div class="gd">Filesystem berlapis: image read-only ditumpuk dengan satu lapisan tulis container.</div></div>
+    <div class="g" id="gl-pod" data-alias=""><div class="gt">Pod<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Unit terkecil yang dijadwalkan: satu atau beberapa container yang berbagi IP dan volume.</div></div>
+    <div class="g" id="gl-port-mapping" data-alias=""><div class="gt">Port mapping<a class="gs" href="#s06">&sect;06</a></div><div class="gd">-p host:container. Satu port host hanya boleh dipakai satu container.</div></div>
+    <div class="g" id="gl-pv" data-alias="PV"><div class="gt">PV<a class="gs" href="#s10">&sect;10</a></div><div class="gd">PersistentVolume — disk nyata yang disediakan untuk cluster.</div></div>
+    <div class="g" id="gl-pvc" data-alias="PVC"><div class="gt">PVC<a class="gs" href="#s10">&sect;10</a></div><div class="gd">PersistentVolumeClaim — permintaan penyimpanan dari sebuah pod.</div></div>
+    <div class="g" id="gl-qos" data-alias="QoS"><div class="gt">QoS<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Kelas kualitas layanan pod (Guaranteed, Burstable, BestEffort) yang menentukan siapa di-evict lebih dulu.</div></div>
+    <div class="g" id="gl-rbac" data-alias="RBAC"><div class="gt">RBAC<a class="gs" href="#s18">&sect;18</a></div><div class="gd">Kontrol akses berbasis peran: siapa boleh melakukan apa di cluster.</div></div>
+    <div class="g" id="gl-readiness-probe" data-alias="readiness probe|readinessProbe"><div class="gt">Readiness probe<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Menentukan pod boleh menerima trafik. Gagal = dikeluarkan dari daftar endpoint Service.</div></div>
+    <div class="g" id="gl-registry" data-alias="registry"><div class="gt">Registry<a class="gs" href="#s02">&sect;02</a></div><div class="gd">Gudang image: Docker Hub, GitHub Container Registry, AWS ECR.</div></div>
+    <div class="g" id="gl-replicaset" data-alias="ReplicaSet"><div class="gt">ReplicaSet<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Menjaga jumlah pod tetap sesuai keinginan. Dibuat dan diatur oleh Deployment.</div></div>
+    <div class="g" id="gl-requests" data-alias=""><div class="gt">requests<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Resource yang dipesan pod. Dipakai scheduler untuk memilih node dan jadi dasar perhitungan HPA.</div></div>
+    <div class="g" id="gl-rolling-update" data-alias="rolling update"><div class="gt">Rolling update<a class="gs" href="#s12">&sect;12</a></div><div class="gd">Mengganti pod lama dengan yang baru satu per satu tanpa downtime.</div></div>
+    <div class="g" id="gl-secret" data-alias=""><div class="gt">Secret<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Objek untuk data rahasia. Secara default hanya base64, bukan enkripsi.</div></div>
+    <div class="g" id="gl-service" data-alias=""><div class="gt">Service<a class="gs" href="#s11">&sect;11</a></div><div class="gd">IP virtual + nama DNS stabil yang memilih pod lewat selector.</div></div>
+    <div class="g" id="gl-serviceaccount" data-alias="ServiceAccount"><div class="gt">ServiceAccount<a class="gs" href="#s18">&sect;18</a></div><div class="gd">Identitas yang dipakai proses di dalam pod saat mengakses API Kubernetes.</div></div>
+    <div class="g" id="gl-startup-probe" data-alias="startup probe|startupProbe"><div class="gt">Startup probe<a class="gs" href="#s14">&sect;14</a></div><div class="gd">Memberi waktu bagi aplikasi berat (mis. pemuat model ML) sebelum liveness probe mulai bekerja.</div></div>
+    <div class="g" id="gl-statefulset" data-alias="StatefulSet"><div class="gt">StatefulSet<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Pod dengan nama dan disk yang tetap: db-0, db-1, masing-masing punya PVC sendiri.</div></div>
+    <div class="g" id="gl-storageclass" data-alias="StorageClass"><div class="gt">StorageClass<a class="gs" href="#s10">&sect;10</a></div><div class="gd">Cetakan yang membuat PersistentVolume otomatis.</div></div>
+    <div class="g" id="gl-taint-toleration" data-alias="taint|toleration"><div class="gt">Taint / Toleration<a class="gs" href="#s14">&sect;14</a></div><div class="gd">Penanda pada node agar pod tertentu tidak masuk, dan izin bagi pod yang boleh mengabaikannya.</div></div>
+    <div class="g" id="gl-tmpfs" data-alias="tmpfs"><div class="gt">tmpfs<a class="gs" href="#s05">&sect;05</a></div><div class="gd">Volume di RAM yang hilang begitu container berhenti.</div></div>
+    <div class="g" id="gl-volume" data-alias=""><div class="gt">Volume<a class="gs" href="#s05">&sect;05</a></div><div class="gd">Penyimpanan di luar siklus hidup container — data bertahan saat container dihapus.</div></div>
   </div>
 
   <p class="small" style="margin-top:26px">Kalau ada istilah yang kamu temui di tempat lain tapi tidak ada di sini, itu tanda bagus: berarti kamu sudah membaca melewati batas panduan ini.</p>
@@ -3257,6 +3271,58 @@ const $ = (s,r)=> (r||document).querySelector(s);
     if(isK){ e.preventDefault(); input.focus(); input.select(); }
   });
 })();
+})();
+</script>
+<script>
+(function(){
+  'use strict';
+  var gloss=document.querySelector('.gloss'); if(!gloss) return;
+  var main=document.getElementById('main')||document.querySelector('main');
+  if(!main) return;
+  var list=[];
+  Array.prototype.forEach.call(gloss.querySelectorAll('.g'), function(g){
+    var al=(g.getAttribute('data-alias')||'').split('|').filter(Boolean);
+    al.forEach(function(a){ list.push({a:a, id:g.id}); });
+  });
+  list.sort(function(x,y){ return y.a.length - x.a.length; });
+
+  function esc(t){ return t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+  function skip(el){
+    return !!(el.closest && el.closest('pre,code,script,style,noscript,.gloss,a,.term,.prompt,h1,h2,h3,h4,.sim-bar,.kicker,label'));
+  }
+  var linked={};
+  list.forEach(function(item){
+    if(linked[item.id]) return;
+    var rx=new RegExp('(^|[^A-Za-z0-9_.-])('+esc(item.a)+')(?![A-Za-z0-9_-])','i');
+    var walk=document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
+      acceptNode:function(n){
+        if(!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        var p=n.parentElement;
+        if(!p || skip(p)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var node;
+    while((node=walk.nextNode())){
+      var m=rx.exec(node.nodeValue);
+      if(!m) continue;
+      var text=node.nodeValue;
+      var start=m.index + m[1].length;
+      var before=text.slice(0,start);
+      var mid=text.slice(start,start+m[2].length);
+      var after=text.slice(start+m[2].length);
+      var a=document.createElement('a');
+      a.href='#'+item.id; a.className='gref'; a.title='Lihat definisinya di glosarium';
+      a.textContent=mid;
+      var parent=node.parentNode;
+      if(before) parent.insertBefore(document.createTextNode(before), node);
+      parent.insertBefore(a, node);
+      if(after) parent.insertBefore(document.createTextNode(after), node);
+      parent.removeChild(node);
+      linked[item.id]=1;
+      break;
+    }
+  });
 })();
 </script>
 </body>
