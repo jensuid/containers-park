@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artefak — Container Park</title>
+<style>
+:root{--bg:#F7F6F3;--line:#EAEAEA;--ink:#111111;--muted:#787774;
+ --sans:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+ --serif:'Newsreader','Instrument Serif',Georgia,serif;
+ --mono:'SF Mono','JetBrains Mono',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#2F3437;font-family:var(--sans);line-height:1.6;padding:72px 24px 120px}
+.wrap{max-width:860px;margin:0 auto}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+h1{font-family:var(--serif);font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:500;color:var(--ink);margin:0 0 12px}
+p.lead{font-size:17px;color:#4A4A47;max-width:60ch}
+.grid{display:grid;gap:16px;margin-top:36px}
+.card{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:12px;padding:26px;transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:0 2px 10px rgba(0,0,0,.05);transform:translateY(-1px)}
+.card h2{font-family:var(--serif);font-size:24px;font-weight:500;letter-spacing:-.01em;margin:0 0 6px;color:var(--ink)}
+.card p{margin:0;font-size:14px;color:var(--muted)}
+.meta{margin-top:16px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#B4B2AC}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Artefak lokal</div>
+  <h1>Container Park</h1>
+  <p class="lead">Semua halaman di folder ini berdiri sendiri dan bisa dibuka tanpa internet.</p>
+
+  <div class="grid">
+    <a class="card" href="docker-kubernetes/panduan-docker-kubernetes.html">
+      <h2>Docker &amp; Kubernetes — Panduan Interaktif</h2>
+      <p>18 bagian berurutan: fondasi container, image &amp; layer, lifecycle, volume, networking, Compose,
+         arsitektur cluster, objek inti Kubernetes, Service, rollout, playground kubectl, empat studi kasus nyata,
+         troubleshooting, cheat sheet, dan kuis 12 pertanyaan.</p>
+      <div class="meta">11 simulasi interaktif · 9 animasi alur · quiz</div>
+    </a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,4 @@
+.DS_Store
+.freepi/
+.build/
+node_modules/

@@ -1,0 +1,2818 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker &amp; Kubernetes — Panduan Interaktif</title>
+<style>
+:root{
+  --bg:#F7F6F3; --surface:#FFFFFF; --ink:#111111; --ink2:#2F3437; --muted:#787774;
+  --line:#EAEAEA; --line2:#DCDAD4;
+  --blue:#1F6C9F; --blue-bg:#E1F3FE;
+  --green:#346538; --green-bg:#EDF3EC;
+  --amber:#956400; --amber-bg:#FBF3DB;
+  --red:#9F2F2D; --red-bg:#FDEBEC;
+  --term-bg:#17161A; --term-fg:#E8E5DF;
+  --sans:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+  --serif:'Newsreader','Instrument Serif',Georgia,'Times New Roman',serif;
+  --mono:'SF Mono','JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{
+  margin:0;font-family:var(--sans);color:var(--ink2);background:var(--bg);
+  line-height:1.65;font-size:16px;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(1200px 600px at 90% -10%, rgba(31,108,159,.05), transparent 60%),
+                   radial-gradient(900px 500px at 0% 30%, rgba(149,100,0,.04), transparent 60%);
+  background-attachment:fixed;
+}
+h1,h2,h3,h4{color:var(--ink);margin:0}
+p{margin:0 0 14px}
+code,kbd,pre,.mono{font-family:var(--mono);font-variant-ligatures:none}
+a{color:var(--blue)}
+::selection{background:#FBF3DB}
+
+/* ---------- layout ---------- */
+.wrap{display:grid;grid-template-columns:272px minmax(0,1fr);max-width:1440px;margin:0 auto}
+aside.side{
+  position:sticky;top:0;height:100vh;overflow-y:auto;padding:32px 22px 48px;
+  border-right:1px solid var(--line);background:rgba(255,255,255,.62);
+  backdrop-filter:blur(6px);
+}
+aside.side::-webkit-scrollbar{width:6px}
+aside.side::-webkit-scrollbar-thumb{background:#E0DED8;border-radius:3px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:26px}
+.brand .mark{width:28px;height:28px;border-radius:7px;background:var(--ink);position:relative;flex:0 0 auto}
+.brand .mark:before{content:"";position:absolute;inset:7px;border:1.5px solid #fff;border-radius:2px;
+  border-bottom-color:transparent;border-right-color:transparent}
+.brand .mark:after{content:"";position:absolute;right:7px;bottom:7px;width:6px;height:6px;background:#fff;border-radius:1px}
+.brand b{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);font-weight:600}
+.brand span{display:block;font-size:11px;color:var(--muted);letter-spacing:.02em}
+.nav-group{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+  margin:22px 0 8px;padding-left:10px;font-weight:600}
+.nav a{
+  display:flex;gap:10px;align-items:baseline;padding:6px 10px;border-radius:6px;text-decoration:none;
+  color:#5B5B58;font-size:13.5px;line-height:1.35;transition:background .16s,color .16s;
+}
+.nav a .num{font-family:var(--mono);font-size:10.5px;color:#B4B2AC;flex:0 0 auto;padding-top:2px}
+.nav a:hover{background:#F1F0EC;color:var(--ink)}
+.nav a.on{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.nav a.on .num{color:var(--ink)}
+.side-foot{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+
+main{padding:60px 64px 200px;max-width:1040px;min-width:0}
+@media (max-width:980px){
+  .wrap{grid-template-columns:1fr}
+  aside.side{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line)}
+  .nav{display:flex;flex-wrap:wrap;gap:4px}
+  .nav-group{margin:10px 0 4px;width:100%}
+  main{padding:36px 22px 120px}
+}
+.progress{position:fixed;top:0;left:0;height:2px;background:var(--ink);width:0;z-index:60;transition:width .1s linear}
+
+/* ---------- typography ---------- */
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+h1{font-family:var(--serif);font-size:clamp(38px,5.2vw,62px);line-height:1.02;letter-spacing:-.025em;font-weight:500}
+h2{font-family:var(--serif);font-size:clamp(28px,3.4vw,40px);line-height:1.1;letter-spacing:-.02em;font-weight:500;margin-bottom:8px}
+h3{font-size:17.5px;font-weight:600;letter-spacing:-.01em;margin:34px 0 12px}
+h4{font-size:14px;font-weight:600;letter-spacing:.01em;margin:22px 0 8px}
+.lead{font-size:18px;line-height:1.6;color:#4A4A47;max-width:64ch}
+.hr{height:1px;background:var(--line);border:0;margin:64px 0}
+.sec{padding-top:26px;scroll-margin-top:20px}
+.sec .kicker{margin-bottom:10px}
+.sub{color:var(--muted);font-size:14.5px;max-width:70ch}
+.small{font-size:13px;color:var(--muted)}
+ul,ol{margin:0 0 14px;padding-left:20px}
+li{margin-bottom:6px}
+strong{color:var(--ink);font-weight:600}
+mark{background:#FBF3DB;color:#7A5200;padding:0 3px;border-radius:2px}
+
+/* ---------- cards & grids ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px}
+.card.tight{padding:18px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:820px){.g2,.g3{grid-template-columns:1fr}}
+.tag{display:inline-block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
+  padding:3px 9px;border-radius:999px;font-weight:600;font-family:var(--sans)}
+.tag.b{background:var(--blue-bg);color:var(--blue)}
+.tag.g{background:var(--green-bg);color:var(--green)}
+.tag.y{background:var(--amber-bg);color:var(--amber)}
+.tag.r{background:var(--red-bg);color:var(--red)}
+.tag.n{background:#F1F0EC;color:#5B5B58}
+.muted{color:var(--muted)}
+.callout{border-left:2px solid var(--ink);background:#fff;border-radius:0 10px 10px 0;
+  padding:16px 20px;font-size:14.5px;margin:20px 0;border-top:1px solid var(--line);
+  border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.callout .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+.callout.warn{border-left-color:var(--amber)}
+.callout.idea{border-left-color:var(--blue)}
+
+/* ---------- code ---------- */
+.codewrap{position:relative;margin:16px 0}
+pre{margin:0;background:var(--term-bg);color:var(--term-fg);border-radius:10px;padding:18px 20px;
+  overflow-x:auto;font-size:13px;line-height:1.7;border:1px solid #24232A}
+pre code{white-space:pre}
+pre .c{color:#7C7A85}
+.copy{position:absolute;top:8px;right:8px;background:#2A2930;color:#B9B7B3;border:1px solid #35343B;
+  border-radius:5px;font-size:10.5px;padding:4px 8px;cursor:pointer;font-family:var(--mono);letter-spacing:.06em}
+.copy:hover{background:#35343B;color:#fff}
+kbd{background:#F7F6F3;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;
+  padding:1px 5px;font-size:12px;color:var(--ink)}
+code:not(pre code){background:#F1F0EC;padding:1.5px 5px;border-radius:4px;font-size:12.5px;color:#4A3A1A}
+td code{white-space:nowrap}
+
+/* ---------- tables ---------- */
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:16px 0;background:#fff;
+  border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+  font-weight:600;padding:11px 14px;border-bottom:1px solid var(--line);background:#FCFBF9;vertical-align:bottom}
+td{padding:11px 14px;border-bottom:1px solid #F1F0EC;vertical-align:top}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#FCFBF9}
+
+/* ---------- buttons ---------- */
+.btn{font-family:var(--sans);font-size:13px;font-weight:600;background:var(--ink);color:#fff;border:1px solid var(--ink);
+  border-radius:6px;padding:8px 15px;cursor:pointer;transition:transform .1s,background .18s}
+.btn:hover{background:#2E2E2E}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line2)}
+.btn.ghost:hover{background:#F7F6F3}
+.btn.sm{font-size:11.5px;padding:5px 10px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* ---------- simulator shell ---------- */
+.sim{border:1px solid var(--line2);border-radius:14px;background:#fff;overflow:hidden;margin:22px 0;
+  box-shadow:0 1px 2px rgba(0,0,0,.03),0 10px 30px rgba(0,0,0,.035)}
+.sim-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:#FCFBF9}
+.dots{display:flex;gap:5px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#E2E0DA;display:block}
+.sim-bar .t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sim-body{padding:20px}
+.sim-body+.sim-body{border-top:1px solid var(--line)}
+
+/* terminal */
+.term{background:var(--term-bg);color:var(--term-fg);border-radius:10px;padding:16px 18px;font-family:var(--mono);
+  font-size:12.5px;line-height:1.75;min-height:170px;max-height:360px;overflow-y:auto;white-space:pre-wrap;border:1px solid #24232A}
+.term .in{color:#8FBFE0}
+.term .ok{color:#A8C99A}
+.term .warn{color:#E9C57E}
+.term .err{color:#E8918C}
+.term .dim{color:#7C7A85}
+.prompt{display:flex;gap:8px;align-items:center;margin-top:10px;background:var(--term-bg);border-radius:8px;padding:6px 12px;border:1px solid #24232A}
+.prompt span{font-family:var(--mono);font-size:12.5px;color:#8FBFE0;flex:0 0 auto}
+.prompt input{flex:1;background:transparent;border:none;outline:none;color:var(--term-fg);font-family:var(--mono);font-size:12.5px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-family:var(--mono);font-size:11.5px;background:#F7F6F3;border:1px solid var(--line);border-radius:999px;
+  padding:4px 10px;cursor:pointer;color:#5B5B58;white-space:nowrap}
+.chip:hover{background:#EFEEEA;color:var(--ink)}
+
+/* ---------- diagram atoms ---------- */
+.node{border:1px solid var(--line2);border-radius:10px;background:#fff;padding:12px 14px;text-align:center}
+.node .nm{font-size:13px;font-weight:600;color:var(--ink)}
+.node .ds{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.node.hl{border-color:var(--blue);box-shadow:0 0 0 3px rgba(31,108,159,.09)}
+.node.ghost{background:#FCFBF9;border-style:dashed}
+.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.arrow{color:#C9C7C1;font-size:15px;flex:0 0 auto}
+.plane{border:1px dashed var(--line2);border-radius:12px;padding:16px;background:#FCFBF9}
+.plane .pl-t{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.podchip{display:inline-flex;flex-direction:column;gap:3px;min-width:104px;border:1px solid var(--line2);
+  border-radius:8px;background:#fff;padding:8px 10px;transition:transform .25s,box-shadow .25s,opacity .25s,background .25s}
+.podchip .pn{font-family:var(--mono);font-size:10.5px;color:var(--ink)}
+.podchip .st{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.podchip.run{border-color:#BBD3AE;background:#F4F9F2}
+.podchip.run .st{color:var(--green)}
+.podchip.pend{border-color:#E3D29C;background:#FDF8EC}
+.podchip.pend .st{color:var(--amber)}
+.podchip.bad{border-color:#E2B7B5;background:#FDF3F2}
+.podchip.bad .st{color:var(--red)}
+.pop{animation:pop .45s cubic-bezier(.16,1,.3,1)}
+@keyframes pop{0%{transform:scale(.86);opacity:0}100%{transform:scale(1);opacity:1}}
+.fade{animation:fade .5s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* bars / meters */
+.meter{height:6px;border-radius:999px;background:#F1F0EC;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--ink);border-radius:999px;transition:width .4s cubic-bezier(.16,1,.3,1)}
+
+/* accordion */
+details{border-bottom:1px solid var(--line);padding:14px 0}
+details summary{cursor:pointer;font-weight:600;color:var(--ink);font-size:14.5px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+details summary::-webkit-details-marker{display:none}
+details summary:after{content:"+";font-family:var(--mono);color:var(--muted)}
+details[open] summary:after{content:"–"}
+details .body{padding-top:10px;font-size:14px;color:#4A4A47}
+
+/* quiz */
+.q{border:1px solid var(--line);border-radius:12px;padding:20px;background:#fff;margin-bottom:14px}
+.q .qh{font-weight:600;color:var(--ink);margin-bottom:12px;display:flex;gap:10px}
+.q .qh .idx{font-family:var(--mono);font-size:11px;color:var(--muted);padding-top:3px}
+.opt{display:block;width:100%;text-align:left;background:#FCFBF9;border:1px solid var(--line);border-radius:8px;
+  padding:11px 14px;font-size:13.5px;color:var(--ink2);margin-bottom:7px;cursor:pointer;font-family:var(--sans);transition:.16s}
+.opt:hover{border-color:var(--line2);background:#F7F6F3}
+.opt.right{border-color:#BBD3AE;background:#F1F8EE;color:#25502A}
+.opt.wrong{border-color:#E2B7B5;background:#FDF1F0;color:#8A2725}
+.exp{font-size:13px;color:#4A4A47;border-left:2px solid var(--line2);padding:8px 0 4px 12px;margin-top:8px;display:none}
+.exp.show{display:block}
+
+/* ---------- motion: flow & anatomy ---------- */
+@keyframes nudge{0%,100%{transform:translateX(0);opacity:.55}50%{transform:translateX(5px);opacity:1}}
+.arrow{animation:nudge 1.9s ease-in-out infinite}
+.flow > .arrow:nth-of-type(2n){animation-delay:.35s}
+.flow > .arrow:nth-of-type(3n){animation-delay:.7s}
+
+.pulse{position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:var(--ink);
+  z-index:5;pointer-events:none;opacity:0;transition:transform .48s cubic-bezier(.16,1,.3,1),opacity .25s}
+.pulse-ring{position:absolute;inset:-7px;border-radius:50%;border:1px solid rgba(17,17,17,.22);
+  animation:ping 1.3s ease-out infinite}
+@keyframes ping{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+.pulse.on{opacity:1}
+.stage-hl{border-color:var(--ink)!important;box-shadow:0 0 0 4px rgba(17,17,17,.07)!important;transition:box-shadow .25s,border-color .25s}
+.stage-hl .nm{color:var(--ink)}
+
+/* layer cake */
+.stack{display:flex;flex-direction:column-reverse;gap:6px;margin-top:6px}
+.layer{border:1px solid var(--line2);border-radius:8px;background:#fff;padding:10px 14px;display:flex;
+  justify-content:space-between;gap:12px;align-items:center;transition:opacity .25s,transform .25s,background .25s}
+.layer .lg{font-family:var(--mono);font-size:11.5px;color:var(--ink)}
+.layer .lk{font-size:11.5px;color:var(--muted)}
+.stack:hover .layer:not(:hover){opacity:.42}
+.layer.rw{border-style:dashed;background:#F7F6F3}
+.layer.meta{border-style:dashed;background:#FCFBF9}
+.layer.rise{opacity:0;transform:translateY(10px)}
+.layer.rise.in{opacity:1;transform:none;transition:opacity .5s cubic-bezier(.16,1,.3,1),transform .5s cubic-bezier(.16,1,.3,1)}
+
+/* race */
+.race-row{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.race-head{display:flex;justify-content:space-between;font-size:13px}
+.race-track{height:8px;border-radius:999px;background:#F1F0EC;overflow:hidden}
+.race-fill{height:100%;width:0;border-radius:999px}
+.race-fill.vm{background:#C9C7C1}
+.race-fill.ct{background:var(--ink)}
+.race-time{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(12px);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<div class="wrap">
+
+<aside class="side">
+  <div class="brand">
+    <div class="mark"></div>
+    <div><b>Container Park</b><span>Docker &amp; Kubernetes, dipahami</span></div>
+  </div>
+  <nav class="nav" id="nav">
+    <a href="#intro"><span class="num">00</span><span>Cara pakai panduan</span></a>
+    <div class="nav-group">Fondasi</div>
+    <a href="#s1"><span class="num">01</span><span>Mental model container</span></a>
+    <a href="#s2"><span class="num">02</span><span>Arsitektur Docker</span></a>
+    <a href="#s3"><span class="num">03</span><span>Image, layer, cache</span></a>
+    <a href="#s4"><span class="num">04</span><span>Lifecycle container</span></a>
+    <a href="#s5"><span class="num">05</span><span>Data &amp; volume</span></a>
+    <a href="#s6"><span class="num">06</span><span>Networking Docker</span></a>
+    <a href="#s7"><span class="num">07</span><span>Docker Compose</span></a>
+    <div class="nav-group">Kubernetes</div>
+    <a href="#s8"><span class="num">08</span><span>Dari Docker ke K8s</span></a>
+    <a href="#s9"><span class="num">09</span><span>Arsitektur cluster</span></a>
+    <a href="#s10"><span class="num">10</span><span>Objek inti K8s</span></a>
+    <a href="#s11"><span class="num">11</span><span>Service &amp; networking</span></a>
+    <a href="#s12"><span class="num">12</span><span>Deployment &amp; rollout</span></a>
+    <a href="#s13"><span class="num">13</span><span>Playground kubectl</span></a>
+    <div class="nav-group">Praktik</div>
+    <a href="#s14"><span class="num">14</span><span>Studi kasus nyata</span></a>
+    <a href="#s15"><span class="num">15</span><span>Troubleshooting</span></a>
+    <a href="#s16"><span class="num">16</span><span>Cheat sheet</span></a>
+    <a href="#s17"><span class="num">17</span><span>Kuis pemahaman</span></a>
+    <a href="#s18"><span class="num">18</span><span>Lab berikutnya</span></a>
+  </nav>
+  <div class="side-foot">
+    Klik di mana saja untuk melompat. Setiap simulasi bisa dijalankan tanpa Docker atau cluster asli.
+  </div>
+</aside>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<header id="intro" class="sec">
+  <div class="kicker">Panduan interaktif · 18 bagian · tanpa instalasi</div>
+  <h1>Docker &amp; Kubernetes<br>dari nol sampai paham.</h1>
+  <p class="lead" style="margin-top:20px">
+    Bukan daftar perintah untuk dihafal. Ini urutan berpikir: kenapa container ada, bagaimana mesinnya bekerja,
+    lalu bagaimana Kubernetes mengambil alih ketika aplikasi jadi banyak. Setiap konsep punya simulasi yang bisa kamu klik.
+  </p>
+  <div class="btnrow" style="margin-top:22px">
+    <a class="btn" href="#s1" style="text-decoration:none">Mulai dari bagian 01</a>
+    <a class="btn ghost" href="#s13" style="text-decoration:none">Langsung ke playground</a>
+    <a class="btn ghost" href="#s17" style="text-decoration:none">Tes pemahaman</a>
+  </div>
+
+  <div class="grid g3" style="margin-top:44px">
+    <div class="card reveal">
+      <span class="tag b">Fondasi</span>
+      <h4 style="margin-top:14px">Satu aplikasi, satu kotak</h4>
+      <p class="small" style="margin:0">Container mengisolasi proses beserta seluruh dependensinya sehingga "works on my machine" jadi "works everywhere".</p>
+    </div>
+    <div class="card reveal">
+      <span class="tag g">Orkestrasi</span>
+      <h4 style="margin-top:14px">Banyak kotak, satu pengendali</h4>
+      <p class="small" style="margin:0">Kubernetes menjaga <em>desired state</em>: kalau pod mati, ia diganti. Kalau trafik naik, replika ditambah.</p>
+    </div>
+    <div class="card reveal">
+      <span class="tag y">Praktik</span>
+      <h4 style="margin-top:14px">Pakai di kasus nyata</h4>
+      <p class="small" style="margin:0">E-commerce, pipeline CI/CD, serving model ML, dan batch job — lengkap dengan diagram alurnya.</p>
+    </div>
+  </div>
+
+  <div class="callout idea" style="margin-top:34px">
+    <span class="lbl">Cara terbaik memakai halaman ini</span>
+    Baca satu bagian, jalankan simulasinya, lalu tutup dan jelaskan ulang dengan kata-katamu sendiri.
+    Kalau kamu bisa menjelaskan <mark>kenapa</mark>-nya, detail perintahnya akan mudah dicari saat dibutuhkan.
+  </div>
+
+  <table style="margin-top:30px">
+    <thead><tr><th style="width:34%">Kalau kamu punya waktu</th><th>Rute</th></tr></thead>
+    <tbody>
+      <tr><td>15 menit</td><td>01 &rarr; 02 &rarr; 09 &rarr; simulasikan kubectl di bagian 13</td></tr>
+      <tr><td>45 menit</td><td>01&ndash;07 (Docker) lalu 08&ndash;13 (Kubernetes), jangan lewati simulasi</td></tr>
+      <tr><td>Kuasai serius</td><td>Semua bagian, kerjakan kuis di bagian 17 dengan skor &ge; 9/12, lalu jalankan lab bagian 18 di laptopmu</td></tr>
+    </tbody>
+  </table>
+</header>
+
+<hr class="hr">
+
+<!-- ============ 01 MENTAL MODEL ============ -->
+<section id="s1" class="sec">
+  <div class="kicker">01 · Fondasi</div>
+  <h2>Mental model: masalah yang diselesaikan container</h2>
+  <p class="lead">Sebelum perintah, pahami dulu satu kalimat ini: container adalah <strong>proses biasa yang dikurung</strong>.</p>
+
+  <h3>Masalah aslinya</h3>
+  <p>Bayangkan aplikasi Node.js 20, PostgreSQL 16, dan Redis 7 harus jalan di tiga laptop developer yang berbeda plus dua server produksi.
+  Yang rusak biasanya bukan kodenya, tapi lingkungannya: versi glibc beda, port bentrok, konfigurasi berbeda, "di laptop saya jalan".</p>
+  <p>Sebelum container, solusinya berat: satu mesin virtual per aplikasi. VM mengemas <em>seluruh sistem operasi</em> (ukurannya GB, boot-nya puluhan detik). Container hanya mengemas aplikasi + library-nya, lalu menumpang kernel Linux yang sama.</p>
+
+  <table>
+    <thead><tr><th style="width:22%">Aspek</th><th>Virtual Machine</th><th>Container</th></tr></thead>
+    <tbody>
+      <tr><td>Yang diisolasi</td><td>Perangkat keras virtual + OS sendiri</td><td>Proses (filesystem, network, PID, memori, CPU)</td></tr>
+      <tr><td>Ukuran</td><td>1&ndash;10 GB</td><td>10&ndash;500 MB (tergantung base image)</td></tr>
+      <tr><td>Waktu start</td><td>30&ndash;90 detik</td><td>0,1&ndash;3 detik</td></tr>
+      <tr><td>Kepadatan per host</td><td>Beberapa unit</td><td>Puluhan sampai ratusan</td></tr>
+      <tr><td>Isolasi keamanan</td><td>Sangat kuat (batas hypervisor)</td><td>Lebih lemah (kernel bersama, perlu hardening)</td></tr>
+      <tr><td>Analoginya</td><td>Rumah terpisah dengan fondasi sendiri</td><td>Kamar kos dengan dinding tipis, listrik &amp; air bersama</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Simulasi: siapa siap lebih dulu</h3>
+  <div class="sim" id="sim-race">
+    <div class="sim-bar"><div class="dots"><i></i><i></i><i></i></div><span class="t">boot bersamaan: vm vs container</span></div>
+    <div class="sim-body">
+      <div class="btnrow"><button class="btn" id="race-go">Nyalakan keduanya</button>
+        <span class="small" id="race-note">Tekan untuk melihat selisih waktunya.</span></div>
+      <div style="margin-top:20px">
+        <div class="race-row">
+          <div class="race-head"><span><strong>Virtual Machine</strong> &middot; boot kernel &rarr; init &rarr; service</span><span class="race-time" id="race-t1">0.0 s</span></div>
+          <div class="race-track"><div class="race-fill vm" id="race-f1"></div></div>
+        </div>
+        <div class="race-row">
+          <div class="race-head"><span><strong>Container</strong> &middot; kernel sudah ada, langsung jalankan proses</span><span class="race-time" id="race-t2">0.0 s</span></div>
+          <div class="race-track"><div class="race-fill ct" id="race-f2"></div></div>
+        </div>
+      </div>
+      <p class="small" id="race-why" style="margin:6px 0 0"></p>
+    </div>
+  </div>
+
+  <h3>Tiga mekanisme kernel yang membuat container mungkin</h3>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card tight">
+      <span class="tag n">Namespaces</span>
+      <h4 style="margin-top:12px">Menyembunyikan, bukan memisahkan</h4>
+      <p class="small" style="margin:0">PID namespace membuat proses di dalam container melihat dirinya sebagai PID 1. Network namespace memberinya kartu jaringan sendiri. Mount namespace menyembunyikan isi host. Container <em>mengira</em> ia sendirian.</p>
+    </div>
+    <div class="card tight">
+      <span class="tag n">cgroups</span>
+      <h4 style="margin-top:12px">Membatasi sumber daya</h4>
+      <p class="small" style="margin:0">Control groups menjawab "boleh pakai berapa". <code>--memory=512m --cpus=1</code> adalah instruksi langsung ke cgroups. Kalau melewati batas memori, kernel membunuh prosesnya (OOM).</p>
+    </div>
+    <div class="card tight">
+      <span class="tag n">OverlayFS</span>
+      <h4 style="margin-top:12px">Layered filesystem</h4>
+      <p class="small" style="margin:0">Image dibaca sebagai lapisan read-only yang ditumpuk. Container menambah satu lapisan tipis yang bisa ditulis (copy-on-write). Inilah alasan image bisa dipakai 100 container tanpa duplikasi.</p>
+    </div>
+  </div>
+
+  <h3>Simulasi: apa yang "dilihat" sebuah proses</h3>
+  <div class="sim" id="sim-iso">
+    <div class="sim-bar"><div class="dots"><i></i><i></i><i></i></div><span class="t">simulasi isolasi proses</span></div>
+    <div class="sim-body">
+      <p class="small" style="margin-top:0">Tombol di bawah membungkam/mereka isolasi. Perhatikan bagaimana identitas proses, tampilan filesystem, dan jaringan berubah di mata aplikasi.</p>
+      <div class="btnrow">
+        <button class="btn" id="iso-toggle">Masukkan aplikasi ke container</button>
+      </div>
+      <div class="grid g3" style="margin-top:20px">
+        <div class="card tight"><div class="kicker" style="margin:0 0 8px">pid</div><div class="mono" id="iso-pid" style="font-size:19px;color:var(--ink)">1287</div><p class="small" id="iso-pid-note" style="margin:4px 0 0">Aplikasi melihat PID host.</p></div>
+        <div class="card tight"><div class="kicker" style="margin:0 0 8px">filesystem</div><div class="mono" id="iso-fs" style="font-size:15px;color:var(--ink)">/</div><p class="small" id="iso-fs-note" style="margin:4px 0 0">Melihat seluruh isi server.</p></div>
+        <div class="card tight"><div class="kicker" style="margin:0 0 8px">network</div><div class="mono" id="iso-net" style="font-size:15px;color:var(--ink)">eth0 10.0.0.5</div><p class="small" id="iso-net-note" style="margin:4px 0 0">Satu interface, dipakai bersama.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="lbl">Konsekuensi yang sering menjebak</span>
+    Container <strong>bukan</strong> VM kecil. Ia tidak punya init system sendiri, tidak butuh SSH (jangan pasang!), dan proses utamanya harus jalan di foreground.
+    Kalau proses utama mati, container berhenti — itu fitur, bukan bug: container tidak "memperbaiki diri", yang memperbaiki diri adalah orkestrator seperti Kubernetes.
+  </div>
+</section>
+<hr class="hr">
+
+<!-- ============ 02 ARSITEKTUR DOCKER ============ -->
+<section id="s2" class="sec">
+  <div class="kicker">02 · Fondasi</div>
+  <h2>Arsitektur Docker: empat benda dan satu jalur</h2>
+  <p class="lead">Docker punya empat komponen yang harus kamu bedakan dengan tegas: image, container, registry, dan engine.</p>
+
+  <div class="card" style="margin-top:22px">
+    <div class="flow" style="gap:12px">
+      <div class="node" style="flex:1 1 140px"><div class="nm">Dockerfile</div><div class="ds">resep</div></div>
+      <span class="arrow">build &rarr;</span>
+      <div class="node" style="flex:1 1 140px"><div class="nm">Image</div><div class="ds">paket read-only</div></div>
+      <span class="arrow">push &rarr;</span>
+      <div class="node" style="flex:1 1 140px"><div class="nm">Registry</div><div class="ds">gudang image</div></div>
+      <span class="arrow">pull &rarr;</span>
+      <div class="node" style="flex:1 1 140px"><div class="nm">Container</div><div class="ds">proses berjalan</div></div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card tight">
+      <span class="tag b">Image</span>
+      <h4 style="margin-top:10px">Template, tidak hidup</h4>
+      <p class="small" style="margin:0">Kumpulan layer filesystem read-only + metadata (CMD, EXPOSE, ENV). Seperti file <code>.iso</code>. Tidak ada proses, tidak makan CPU.</p>
+    </div>
+    <div class="card tight">
+      <span class="tag g">Container</span>
+      <h4 style="margin-top:10px">Image yang sedang berjalan</h4>
+      <p class="small" style="margin:0">Image + lapisan tulis + proses + konfigurasi runtime (port, volume, jaringan). Satu image bisa menghasilkan banyak container independen.</p>
+    </div>
+    <div class="card tight">
+      <span class="tag y">Registry</span>
+      <h4 style="margin-top:10px">Distribusi</h4>
+      <p class="small" style="margin:0">Docker Hub, GitHub Container Registry, AWS ECR, Artifact Registry. Tempat <code>push</code> dan <code>pull</code>. Nama image = registry/namespace/nama:tag.</p>
+    </div>
+    <div class="card tight">
+      <span class="tag n">Engine</span>
+      <h4 style="margin-top:10px">Docker daemon + CLI</h4>
+      <p class="small" style="margin:0">CLI hanya klien; kekuatan sesungguhnya ada di daemon <code>dockerd</code> yang bicara dengan container runtime (containerd &rarr; runc) lewat API socket.</p>
+    </div>
+  </div>
+
+  <h3>Yang terjadi saat kamu mengetik <code>docker run nginx</code></h3>
+  <div class="sim" id="sim-run">
+    <div class="sim-bar"><div class="dots"><i></i><i></i><i></i></div><span class="t">docker run nginx — anatomi satu perintah</span></div>
+    <div class="sim-body">
+      <div class="btnrow"><button class="btn" id="run-btn">Jalankan</button>
+        <button class="btn ghost" id="run-reset">Ulangi</button>
+        <span class="small" id="run-hint">7 langkah, satu perintah</span></div>
+      <div class="term" id="run-term" style="margin-top:14px">$ docker run -d --name web -p 8080:80 nginx:alpine
+</div>
+    </div>
+  </div>
+
+  <h3>Istilah yang harus masuk kepala</h3>
+  <table>
+    <thead><tr><th style="width:22%">Istilah</th><th>Artinya dalam bahasa manusia</th></tr></thead>
+    <tbody>
+      <tr><td><code>daemon</code></td><td>Layanan latar yang benar-benar membuat container. CLI cuma penerjemah perintah.</td></tr>
+      <tr><td><code>layer</code></td><td>Satu baris perintah di Dockerfile menjadi satu layer. Dipakai ulang, tidak disalin ulang.</td></tr>
+      <tr><td><code>tag</code></td><td>Versi image. <code>:latest</code> berbahaya di produksi karena tidak deterministik.</td></tr>
+      <tr><td><code>-d</code> (detach)</td><td>Lempar ke latar. Tanpa <code>-d</code>, container menempel di terminal.</td></tr>
+      <tr><td><code>EXPOSE</code></td><td>Dokumentasi port. Tidak membuka apa pun. Yang benar-benar membuka hanya <code>-p</code>.</td></tr>
+      <tr><td><code>volume</code></td><td>Folder di luar siklus hidup container, agar data tidak ikut mati.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<hr class="hr">
+
+<!-- ============ 03 IMAGE + LAYER ============ -->
+<section id="s3" class="sec">
+  <div class="kicker">03 · Fondasi</div>
+  <h2>Image, layer, dan cache: kenapa build bisa cepat</h2>
+  <p class="lead">Satu instruksi Dockerfile = satu layer = satu baris cache. Pahami aturan ini dan kamu akan menulis Dockerfile yang build-nya 10x lebih cepat.</p>
+
+  <h3>Dockerfile yang baik, dibaca dari atas</h3>
+  <div class="codewrap"><button class="copy">copy</button><pre><code># 1. Base: kecil dan spesifik. Hindari :latest
+FROM node:20-alpine
+
+# 2. Direktori kerja di dalam container
+WORKDIR /app
+
+# 3. Salin manifest DULU, bukan seluruh kode
+COPY package*.json ./
+
+# 4. Install dependensi — layer ini akan di-cache
+RUN npm ci --omit=dev
+
+# 5. Baru salin kode aplikasi (ini yang paling sering berubah)
+COPY . .
+
+# 6. Build &amp; jalankan sebagai user non-root
+RUN npm run build
+USER node
+EXPOSE 3000
+CMD ["node", "dist/server.js"]</code></pre></div>
+
+  <div class="callout idea">
+    <span class="lbl">Aturan urutan</span>
+    Taruh yang <strong>jarang berubah</strong> di atas, yang <strong>sering berubah</strong> di bawah. Cache dihitung dari atas: begitu satu layer berubah,
+    semua layer di bawahnya ikut dihitung ulang. Karena itu <code>COPY package*.json</code> diletakkan sebelum <code>COPY . .</code>.
+  </div>
+
+  <h2 style="font-family:var(--sans);font-size:19px;font-weight:600;letter-spacing:-.01em;margin-bottom:8px">Anatomi image: lapisan yang ditumpuk</h2>
+  <div class="sim" id="sim-stack">
+    <div class="sim-bar"><div class="dots"><i></i><i></i><i></i></div><span class="t">setiap instruksi = satu lapisan</span></div>
+    <div class="sim-body">
+      <p class="small" style="margin-top:0">Arahkan kursor ke satu lapisan: yang lain meredup, karena begitulah cara kerja cache &mdash; satu lapisan yang berubah membuat semua di atasnya harus dibuat ulang.</p>
+      <div class="stack" id="stack">
+        <div class="layer"><span class="lg">FROM node:20-alpine</span><span class="lk">base &middot; ~135 MB &middot; dipakai bersama image Node lain</span></div>
+        <div class="layer"><span class="lg">RUN npm ci --omit=dev</span><span class="lk">node_modules &middot; ~85 MB &middot; jarang berubah</span></div>
+        <div class="layer"><span class="lg">COPY . .</span><span class="lk">kode aplikasi &middot; paling sering berubah</span></div>
+        <div class="layer"><span class="lg">RUN npm run build</span><span class="lk">hasil build &middot; ~120 MB</span></div>
+        <div class="layer meta"><span class="lg">CMD / EXPOSE / ENV</span><span class="lk">metadata, bukan file</span></div>
+        <div class="layer rw"><span class="lg">container layer &middot; read-write</span><span class="lk">dibuat saat container start &middot; hilang saat dihapus</span></div>
+      </div>
+      <p class="small" style="margin:14px 0 0">Dari bawah ke atas: base &rarr; dependensi &rarr; kode &rarr; build &rarr; metadata &rarr; lapisan tulis container. Lapisan read-only <strong>tidak pernah disalin</strong>; ditumpuk saja.</p>
+    </div>
+  </div>
+
+  <h3>Simulasi: layer cache saat kamu mengubah kode</h3>
+  <div class="sim" id="sim-build">
+    <div class="sim-bar"><div class="dots"><i></i><i></i><i></i></div><span class="t">docker build -t toko-api:1.4 .</span></div>
+    <div class="sim-body">
+      <p class="small" style="margin-top:0">Klik <em>ubah</em> pada salah satu baris (seperti sedang mengedit file), lalu build lagi.
+        Langkah yang di-cache ditandai <span class="tag g" style="padding:1px 7px">cached</span>; sisanya dijalankan ulang.</p>
+      <div id="build-steps" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div class="btnrow" style="margin-top:16px">
+        <button class="btn" id="build-go">docker build</button>
+        <button class="btn ghost" id="build-reset">Reset cache</button>
+        <span class="small" id="build-time">belum pernah di-build</span>
+      </div>
+      <div class="term" id="build-term" style="margin-top:14px;min-height:150px"></div>
+    </div>
+  </div>
+
+  <h4>Tiga aturan cache yang perlu diingat</h4>
+  <ul>
+    <li><strong>Hash = layer induk + isi instruksi.</strong> Ubah satu karakter di <code>RUN</code> atau ubah isi file yang di-<code>COPY</code> → layer itu dan semua di bawahnya dibangun ulang.</li>
+    <li><strong><code>COPY . .</code> membatalkan cache dengan mudah</strong> kalau konteks build menyertakan <code>node_modules</code> atau file yang berubah-ubah. Pakai <code>.dockerignore</code>.</li>
+    <li><strong>Secret jangan pernah masuk <code>ARG</code>/<code>ENV</code>.</strong> Nilainya tersimpan di metadata image dan bisa dibaca siapa pun yang menarik image tersebut.</li>
+  </ul>
+
+  <h3>Multi-stage build: image 1,1 GB jadi 180 MB</h3>
+  <p>Alasannya sederhana: compiler dan <em>dev dependencies</em> hanya dibutuhkan saat build, bukan saat jalan. Multi-stage membuat kamu bisa membuangnya.</p>
+  <div class="codewrap"><button class="copy">copy</button><pre><code># --- tahap build: semua alat berat ada di sini ---
+FROM node:20-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# --- tahap akhir: hanya hasil build ---
+FROM node:20-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=build /app/package*.json ./
+RUN npm ci --omit=dev
+COPY --from=build /app/dist ./dist
+USER node
+EXPOSE 3000
+CMD ["node", "dist/server.js"]</code></pre></div>
+
+  <h3>Perintah image yang paling sering dipakai</h3>
+  <table>
+    <thead><tr><th style="width:40%">Perintah</th><th>Fungsi</th></tr></thead>
+    <tbody>
+      <tr><td><code>docker build -t toko-api:1.4 .</code></td><td>Bangun image dari Dockerfile di direktori ini</td></tr>
+      <tr><td><code>docker images</code></td><td>Daftar image lokal beserta ukurannya</td></tr>
+      <tr><td><code>docker history toko-api:1.4</code></td><td>Lihat layer satu per satu — cara tercepat menemukan layer raksasa</td></tr>
+      <tr><td><code>docker tag toko-api:1.4 ghcr.io/toko/api:1.4</code></td><td>Beri nama lengkap untuk registry</td></tr>
+      <tr><td><code>docker push ghcr.io/toko/api:1.4</code></td><td>Unggah ke registry</td></tr>
+      <tr><td><code>docker save -o api.tar toko-api:1.4</code></td><td>Ekspor image untuk dibawa ke server tanpa internet</td></tr>
+      <tr><td><code>docker system prune -a</code></td><td>Bersihkan image &amp; cache yang tidak terpakai (hati-hati)</td></tr>
+    </tbody>
+  </table>
+</section>
+<hr class="hr">
+
+<!-- ============ 04 LIFECYCLE ============ -->
+<section id="s4" class="sec">
+  <div class="kicker">04 · Fondasi</div>
+  <h2>Lifecycle container: kapan berhenti, kapan hilang</h2>
+  <p class="lead">Kebanyakan kebingungan Docker berasal dari satu hal: tidak membedakan "berhenti" dan "dihapus". Simulasikan sekarang.</p>
+
+  <div class="sim" id="sim-life">
+    <div class="sim-bar"><div class="dots"><i></i><i></i><i></i></div><span class="t">simulator lifecycle — container "api"</span></div>
+    <div class="sim-body">
+      <div class="flow" style="gap:6px;justify-content:space-between">
+        <div class="node ghost" id="lc-created" style="flex:1"><div class="nm">Created</div><div class="ds">belum jalan</div></div>
+        <span class="arrow">&rarr;</span>
+        <div class="node ghost" id="lc-running" style="flex:1"><div class="nm">Running</div><div class="ds">proses hidup</div></div>
+        <span class="arrow">&harr;</span>
+        <div class="node ghost" id="lc-paused" style="flex:1"><div class="nm">Paused</div><div class="ds">dibekukan</div></div>
+        <span class="arrow">&rarr;</span>
+        <div class="node ghost" id="lc-exited" style="flex:1"><div class="nm">Exited</div><div class="ds">mati, ada di disk</div></div>
+        <span class="arrow">&rarr;</span>
+        <div class="node ghost" id="lc-removed" style="flex:1"><div class="nm">Removed</div><div class="ds">hilang total</div></div>
+      </div>
+      <div class="btnrow" style="margin-top:18px">
+        <button class="btn" data-lc="run">docker run</button>
+        <button class="btn ghost" data-lc="pause">docker pause</button>
+        <button class="btn ghost" data-lc="unpause">docker unpause</button>
+        <button class="btn ghost" data-lc="stop">docker stop</button>
+        <button class="btn ghost" data-lc="start">docker start</button>
+        <button class="btn ghost" data-lc="rm">docker rm</button>
+      </div>
+      <div class="term" id="lc-term" style="margin-top:14px;min-height:120px">
+<span class="dim">Belum ada container. Klik docker run untuk memulai.</span></div>
+    </div>
+    <div class="sim-body">
+      <div class="kicker" style="margin:0 0 8px">docker ps -a</div>
+      <div id="lc-ps" class="mono" style="font-size:12px;color:var(--ink2)">(kosong)</div>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:20px">
+    <div class="card tight">
+      <span class="tag y">stop ≠ rm</span>
+      <p class="small" style="margin:10px 0 0"><code>docker stop</code> mematikan proses (SIGTERM, lalu SIGKILL setelah 10 detik) tapi container masih ada dan bisa di-<code>start</code> lagi. <code>docker rm</code> menghapus container beserta lapisan tulisnya — data di dalamnya hilang kecuali ada volume.</p>
+    </div>
+    <div class="card tight">
+      <span class="tag r">exit code</span>
+      <p class="small" style="margin:10px 0 0">Exit <code>0</code> = selesai normal. <code>137</code> = dibunuh (SIGKILL/OOM). <code>1</code> = error aplikasi. <code>143</code> = SIGTERM. Melihat <code>exited (1)</code> berarti kamu harus lihat <code>docker logs</code>, bukan mengulang <code>run</code> terus-menerus.</p>
+    </div>
+  </div>
+
+  <div class="codewrap"><button class="copy">copy</button><pre><code># Alur kerja sehari-hari
+docker run -d --name api -p 3000:3000 toko-api:1.4   <span class="c"># buat + jalankan</span>
+docker ps                                             <span class="c"># hanya yang hidup</span>
+docker ps -a                                          <span class="c"># termasuk yang mati</span>
+docker logs -f api                                    <span class="c"># ikuti stdout container</span>
+docker exec -it api sh                                <span class="c"># masuk shell (debug)</span>
+docker inspect api                                    <span class="c"># semua detail, JSON</span>
+docker stats                                          <span class="c"># CPU / RAM realtime</span>
+docker stop api &amp;&amp; docker rm api                      <span class="c"># bersih</span></code></pre></div>
+</section>
+
+<hr class="hr">
+
+<!-- ============ 05 VOLUME ============ -->
+<section id="s5" class="sec">
+  <div class="kicker">05 · Fondasi</div>
+  <h2>Data &amp; volume: kenapa database di container aman-aman saja</h2>
+  <p class="lead">Filesystem container bersifat sekali pakai. Untuk apa pun yang harus bertahan, ada satu aturan: <strong>letakkan di luar container</strong>.</p>
+
+  <div class="sim" id="sim-vol">
+    <div class="sim-bar"><div class="dots"><i></i><i></i><i></i></div><span class="t">simulasi: hapus container, cek datanya</span></div>
+    <div class="sim-body">
+      <p class="small" style="margin-top:0">Pilih cara penyimpanan, lalu jalankan skenario: tulis file &rarr; hapus container &rarr; buat container baru &rarr; cek file.</p>
+      <div class="btnrow">
+        <button class="btn ghost" id="vol-mode" data-mode="none">Tanpa volume</button>
+        <button class="btn ghost" id="vol-mode2" data-mode="volume">Dengan named volume</button>
+      </div>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn" id="vol-go">Jalankan skenario</button>
+        <span class="small" id="vol-now">mode: tanpa volume</span>
+      </div>
+      <div class="term" id="vol-term" style="margin-top:14px;min-height:190px"><span class="dim">Tekan "Jalankan skenario".</span></div>
+    </div>
+  </div>
+
+  <h3>Tiga cara menyimpan data</h3>
+  <div class="grid g3">
+    <div class="card tight">
+      <span class="tag b">Named volume</span>
+      <p class="small" style="margin:10px 0 0">Dikelola Docker, lokasinya di <code>/var/lib/docker/volumes</code>. Paling aman &amp; portable. Pakai ini untuk database, upload, cache.</p>
+    </div>
+    <div class="card tight">
+      <span class="tag y">Bind mount</span>
+      <p class="small" style="margin:10px 0 0">Folder host dipetakan langsung. Cocok untuk <em>development</em> (kode di-edit tanpa rebuild) dan konfigurasi. Punya risiko: container bisa mengubah file host.</p>
+    </div>
+    <div class="card tight">
+      <span class="tag n">tmpfs / ephemeral</span>
+      <p class="small" style="margin:10px 0 0">Disimpan di RAM, hilang saat container berhenti. Untuk data sementara yang cepat: cache, file temp, socket.</p>
+    </div>
+  </div>
+
+  <div class="codewrap"><button class="copy">copy</button><pre><code><span class="c"># Named volume — bertahan setelah container dihapus</span>
+docker volume create pgdata
+docker run -d --name db \
+  -e POSTGRES_PASSWORD=rahasia \
+  -v pgdata:/var/lib/postgresql/data \
+  postgres:16-alpine
+
+<span class="c"># Bind mount — folder host masuk ke container (mode dev)</span>
+docker run -d --name api -p 3000:3000 \
+  -v "$(pwd)/src:/app/src:ro" \
+  toko-api:1.4
+
+<span class="c"># Inspeksi</span>
+docker volume ls
+docker volume inspect pgdata</code></pre></div>
+
+  <table>
+    <thead><tr><th style="width:16%">Kebutuhan</th><th>Pilihan yang benar</th><th>Alasan</th></tr></thead>
+    <tbody>
+      <tr><td>Database</td><td>Named volume + backup rutin</td><td>Data harus bertahan dan bisa dipindah antar host</td></tr>
+      <tr><td>Kode saat ngoding</td><td>Bind mount <code>./src:/app/src</code></td><td>Hot reload tanpa rebuild image</td></tr>
+      <tr><td>Konfigurasi</td><td>File config</td><td>Di Docker: mount file. Di K8s: ConfigMap (bagian 10)</td></tr>
+      <tr><td>File upload pengguna</td><td>Object storage (S3) atau volume bersama</td><td>Agar bisa diakses semua replika (dan pod yang berpindah node)</td></tr>
+    </tbody>
+  </table>
+</section>
+<hr class="hr">
+
+<!-- ============ 06 NETWORKING ============ -->
+<section id="s6" class="sec">
+  <div class="kicker">06 · Fondasi</div>
+  <h2>Networking Docker: container bicara dengan siapa</h2>
+  <p class="lead">Default-nya container <strong>terisolasi</strong>. Ia bisa keluar ke internet, tapi tidak bisa ditembak dari luar kecuali kamu memetakan port.</p>
+
+  <h3>Simulasi: empat mode jaringan</h3>
+  <div class="sim" id="sim-net">
+    <div class="sim-bar"><div class="dots"><i></i><i></i><i></i></div><span class="t">pilih mode jaringan</span></div>
+    <div class="sim-body">
+      <div class="btnrow" id="net-modes">
+        <button class="btn ghost" data-net="bridge">bridge (default)</button>
+        <button class="btn ghost" data-net="custom">custom bridge</button>
+        <button class="btn ghost" data-net="host">host</button>
+        <button class="btn ghost" data-net="none">none</button>
+      </div>
+      <div class="plane" style="margin-top:16px">
+        <div class="pl-t">hasil pengujian</div>
+        <div id="net-result"></div>
+      </div>
+      <div class="term" id="net-term" style="margin-top:14px;min-height:110px"></div>
+    </div>
+  </div>
+
+  <h3>Port mapping: <code>-p 8080:80</code> itu dibaca apa&rarr;apa?</h3>
+  <div class="sim" id="sim-port">
+    <div class="sim-bar"><div class="dots"><i></i><i></i><i></i></div><span class="t">peta port</span></div>
+    <div class="sim-body">
+      <div class="btnrow">
+        <label class="small" for="hp">port host</label>
+        <input id="hp" value="8080" style="width:76px;font-family:var(--mono);font-size:13px;padding:6px 8px;border:1px solid var(--line2);border-radius:6px">
+        <span class="small">: </span>
+        <label class="small" for="cp">port container</label>
+        <input id="cp" value="80" style="width:76px;font-family:var(--mono);font-size:13px;padding:6px 8px;border:1px solid var(--line2);border-radius:6px">
+        <button class="btn sm" id="port-go">Terapkan</button>
+      </div>
+      <div class="flow" style="margin-top:18px;gap:10px">
+        <div class="node" style="flex:1 1 120px"><div class="nm">Browser</div><div class="ds" id="port-url">localhost:8080</div></div>
+        <span class="arrow">&rarr;</span>
+        <div class="node" style="flex:1 1 120px"><div class="nm">docker-proxy</div><div class="ds" id="port-proxy">0.0.0.0:8080</div></div>
+        <span class="arrow">&rarr;</span>
+        <div class="node hl" style="flex:1 1 120px"><div class="nm">container: web</div><div class="ds" id="port-ct">172.17.0.2:80</div></div>
+      </div>
+      <p class="small" id="port-note" style="margin-top:14px"></p>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <span class="lbl">Jebakan paling umum</span>
+    Di dalam container, aplikasi harus listen di <code>0.0.0.0</code>, bukan <code>127.0.0.1</code>.
+    Kalau aplikasi hanya bind ke localhost container, port mapping tidak akan menolong — permintaan datang dari interface container, bukan loopback-nya.
+  </div>
+
+  <h4>Yang perlu diingat soal jaringan</h4>
+  <ul>
+    <li><strong>Bridge default tidak punya DNS.</strong> Container hanya bisa saling menghubungi lewat IP. Buat network sendiri (<code>docker network create</code>) dan nama service akan otomatis bisa di-resolve oleh container lain.</li>
+    <li><strong>Hanya satu host port per container.</strong> Jika <code>8080</code> sudah dipakai, <code>run</code> gagal dengan <em>port is already allocated</em>.</li>
+    <li><strong>Di Kubernetes kamu tidak memetakan port.</strong> Konsepnya diganti Service (bagian 11) — ini salah satu perbedaan mental terpenting.</li>
+  </ul>
+
+  <div class="codewrap"><button class="copy">copy</button><pre><code>docker network create toko-net            <span class="c"># bridge buatan sendiri + DNS internal</span>
+docker network ls
+docker run -d --network toko-net --name db postgres:16-alpine
+docker run -d --network toko-net --name api toko-api:1.4
+<span class="c"># dari dalam container api:</span>
+<span class="c">#   ping db  ->  resolve otomatis ke IP container db</span>
+
+docker run -d -p 8080:80 nginx:alpine      <span class="c"># host 8080 -> container 80</span>
+docker port web                            <span class="c"># lihat pemetaan aktif</span></code></pre></div>
+</section>
+
+<hr class="hr">
+
+<!-- ============ 07 COMPOSE ============ -->
+<section id="s7" class="sec">
+  <div class="kicker">07 · Fondasi</div>
+  <h2>Docker Compose: satu file untuk seluruh aplikasi</h2>
+  <p class="lead">Menjalankan tiga <code>docker run</code> panjang dan mengingat urutannya itu melelahkan. Compose menuliskan seluruh topologimu dalam satu file YAML, lalu menjalankan semuanya dengan satu perintah.</p>
+
+  <h3>Simulasi: <code>docker compose up -d</code></h3>
+  <div class="sim" id="sim-compose">
+    <div class="sim-bar"><div class="dots"><i></i><i></i><i></i></div><span class="t">compose.yaml</span></div>
+    <div class="sim-body">
+      <div class="btnrow">
+        <button class="btn ghost sm" data-comp="-a">stack: api + db + redis</button>
+        <button class="btn ghost sm" data-comp="-b">stack: + nginx</button>
+        <button class="btn" id="comp-go" style="margin-left:auto">docker compose up -d</button>
+        <button class="btn ghost" id="comp-down">down</button>
+      </div>
+      <div class="codewrap" style="margin-top:16px"><button class="copy">copy</button><pre id="comp-yaml" style="font-size:12.5px"></pre></div>
+      <div id="comp-cards" class="grid g3" style="margin-top:14px"></div>
+      <div class="term" id="comp-term" style="margin-top:14px;min-height:150px"><span class="dim">Tekan "docker compose up -d".</span></div>
+    </div>
+  </div>
+
+  <div class="codewrap"><button class="copy">copy</button><pre><code><span class="c"># perintah harian</span>
+docker compose up -d          <span class="c"># buat &amp; jalankan semua service</span>
+docker compose ps             <span class="c"># status</span>
+docker compose logs -f api    <span class="c"># log satu service</span>
+docker compose exec api sh    <span class="c"># masuk ke service yang berjalan</span>
+docker compose build          <span class="c"># rebuild image yang punya `build:`</span>
+docker compose down -v        <span class="c"># hentikan + hapus volume (data hilang)</span></code></pre></div>
+
+  <details open><summary>Kenapa nama service bisa dipakai sebagai hostname?</summary>
+    <div class="body">Compose membuat satu network bridge khusus untuk project-mu, lalu mendaftarkan nama service sebagai alias DNS. Jadi di dalam container <code>api</code>, koneksi ke <code>postgresql://db:5432/toko</code> langsung bekerja tanpa tahu IP apa pun.</div>
+  </details>
+  <details><summary>Apa arti <code>depends_on</code> — dan kapan itu menipu?</summary>
+    <div class="body"><code>depends_on</code> hanya mengatur urutan <em>start</em>, bukan kesiapan service. Kalau API langsung connect sementara Postgres masih 3 detik lagi siap, aplikasi tetap crash. Solusinya: <code>healthcheck</code> di service db, lalu <code>depends_on: db: condition: service_healthy</code>, ditambah retry di sisi aplikasi.</div>
+  </details>
+  <details><summary>Compose dipakai di produksi?</summary>
+    <div class="body">Bisa untuk satu server kecil (sering dianggap sah untuk skala UMKM). Tapi begitu kamu butuh lebih dari satu server, rollout tanpa downtime, atau auto-healing, batas Compose sudah tercapai — dan di titik itulah Kubernetes masuk. Singleton seperti ini persis alasan Kubernetes ada.</div>
+  </details>
+</section>
+<hr class="hr">
+
+<!-- ============ 08 DARI DOCKER KE K8S ============ -->
+<section id="s8" class="sec">
+  <div class="kicker">08 · Kubernetes</div>
+  <h2>Dari Docker ke Kubernetes: masalahnya bukan menjalankan, tapi menjaga</h2>
+  <p class="lead">Docker menjawab "bagaimana menjalankan aplikasi ini di mana saja". Kubernetes menjawab pertanyaan berikutnya: <strong>bagaimana memastikan ia terus begitu, saat mesinnya rusak dan trafiknya naik-turun.</strong></p>
+
+  <h3>Lima masalah yang muncul setelah kamu punya banyak container</h3>
+  <table>
+    <thead><tr><th style="width:30%">Masalah</th><th>Yang dilakukan Docker/Compose</th><th>Yang dilakukan Kubernetes</th></tr></thead>
+    <tbody>
+      <tr><td>Container mati jam 3 pagi</td><td>Tidak ada yang menghidupkan kembali</td><td>Controller membuat pod baru otomatis</td></tr>
+      <tr><td>Server A penuh, server B kosong</td><td>Kamu pindah manual</td><td>Scheduler menempatkan pod ke node yang punya ruang</td></tr>
+      <tr><td>Naik versi tanpa downtime</td><td><code>down</code> lalu <code>up</code> — ada jeda mati</td><td>Rolling update bergiliran, bisa rollback</td></tr>
+      <tr><td>Trafik naik 5x saat flash sale</td><td>Beli server, konfigurasi manual</td><td>HPA menambah replika berdasarkan metrik</td></tr>
+      <tr><td>Banyak tim, banyak aplikasi</td><td>Satu file compose raksasa</td><td>Namespace, RBAC, quota per tim</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Pergeseran konsep terbesar: <em>desired state</em></h3>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card tight">
+      <span class="tag n">Imperatif</span>
+      <h4 style="margin-top:10px">"Jalankan 3 container"</h4>
+      <p class="small" style="margin:0">Kamu memberi perintah satu langkah. Kalau langkah itu gagal atau kondisinya berubah, tidak ada yang memperbaikinya.</p>
+    </div>
+    <div class="card tight">
+      <span class="tag g">Deklaratif</span>
+      <h4 style="margin-top:10px">"Saya mau 3 replika"</h4>
+      <p class="small" style="margin:0">Kamu menulis kondisi akhir. Kubernetes punya <em>control loop</em> yang terus membandingkan kondisi sekarang dengan yang kamu inginkan, lalu bergerak sendiri ke sana.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px;text-align:center">
+    <div class="flow" style="justify-content:center">
+      <div class="node" style="flex:0 1 auto">Desired state<br><span class="ds">di etcd, dari YAML-mu</span></div>
+      <span class="arrow">&harr;</span>
+      <div class="node" style="flex:0 1 auto">Controller<br><span class="ds">membandingkan terus</span></div>
+      <span class="arrow">&harr;</span>
+      <div class="node" style="flex:0 1 auto">Actual state<br><span class="ds">apa yang benar-benar hidup</span></div>
+    </div>
+    <p class="small" style="margin:14px 0 0">Selisih di antara keduanya disebut <em>drift</em>. Tugas Kubernetes: menutupnya. Tanpa henti. Selamanya.</p>
+  </div>
+
+  <h3>Konteks yang jujur: kapan Kubernetes tidak perlu</h3>
+  <ul>
+    <li><strong>Satu aplikasi, satu server.</strong> Pakai Docker Compose + systemd. Lebih sederhana, lebih mudah di-debug.</li>
+    <li><strong>Tim kecil tanpa pengalaman infrastruktur.</strong> Biaya belajar dan operasional Kubernetes nyata; hindari memakainya hanya demi gengsi CV.</li>
+    <li><strong>Butuh jalan sekarang, bukan 2 minggu lagi.</strong> Pakai layanan PaaS (Railway, Fly.io, Cloud Run, App Runner) — tetap container, tanpa mengurus control plane.</li>
+  </ul>
+  <p>Kubernetes menang ketika kamu punya <mark>banyak service</mark>, <mark>lebih dari satu mesin</mark>, butuh <mark>uptime tinggi</mark>, dan punya orang yang bisa menjaganya.</p>
+</section>
+
+<hr class="hr">
+
+<!-- ============ 09 ARSITEKTUR CLUSTER ============ -->
+<section id="s9" class="sec">
+  <div class="kicker">09 · Kubernetes</div>
+  <h2>Arsitektur cluster: siapa mengerjakan apa</h2>
+  <p class="lead">Klik setiap komponen. Kamu hanya perlu menghafal tiga hal: <strong>apiserver</strong> adalah satu-satunya pintu, <strong>etcd</strong> adalah satu-satunya kebenaran, dan <strong>kubelet</strong> adalah satu-satunya yang benar-benar menyalakan container.</p>
+
+  <div class="sim" id="sim-arch">
+    <div class="sim-bar"><div class="dots"><i></i><i></i><i></i></div><span class="t">arsitektur cluster — klik komponen</span></div>
+    <div class="sim-body">
+      <div class="grid g2" style="gap:20px">
+        <div class="plane">
+          <div class="pl-t">control plane</div>
+          <div class="grid" style="gap:8px">
+            <button class="node" data-arch="api" style="cursor:pointer;text-align:left"><div class="nm">kube-apiserver</div><div class="ds">pintu REST — satu-satunya jalan masuk</div></button>
+            <button class="node" data-arch="etcd" style="cursor:pointer;text-align:left"><div class="nm">etcd</div><div class="ds">penyimpan state cluster (key-value)</div></button>
+            <button class="node" data-arch="sched" style="cursor:pointer;text-align:left"><div class="nm">kube-scheduler</div><div class="ds">memilih node untuk pod baru</div></button>
+            <button class="node" data-arch="cm" style="cursor:pointer;text-align:left"><div class="nm">controller-manager</div><div class="ds">menutup selisih desired vs actual</div></button>
+            <button class="node" data-arch="ccm" style="cursor:pointer;text-align:left"><div class="nm">cloud-controller-manager</div><div class="ds">integrasi LoadBalancer, disk, node cloud</div></button>
+          </div>
+        </div>
+        <div class="plane">
+          <div class="pl-t">worker node</div>
+          <div class="grid" style="gap:8px">
+            <button class="node" data-arch="kubelet" style="cursor:pointer;text-align:left"><div class="nm">kubelet</div><div class="ds">agen di node: menjalankan pod &amp; lapor status</div></button>
+            <button class="node" data-arch="proxy" style="cursor:pointer;text-align:left"><div class="nm">kube-proxy</div><div class="ds">aturan iptables/IPVS untuk Service</div></button>
+            <button class="node" data-arch="runtime" style="cursor:pointer;text-align:left"><div class="nm">container runtime</div><div class="ds">containerd / CRI-O — yang benar-benar start</div></button>
+            <button class="node ghost" data-arch="pod" style="cursor:pointer;text-align:left"><div class="nm">pod</div><div class="ds">1+ container + IP + volume bersama</div></button>
+          </div>
+        </div>
+      </div>
+      <div class="plane" style="margin-top:16px">
+        <div class="pl-t">detail komponen</div>
+        <div id="arch-detail" style="font-size:14px;color:#4A4A47">Pilih salah satu komponen di atas.</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Bagaimana permintaanmu benar-benar sampai ke container</h3>
+  <div class="card" style="text-align:center">
+    <div class="btnrow" style="justify-content:center;margin-bottom:16px">
+      <button class="btn sm" id="k9-go">Animasi urutan</button>
+      <span class="small" id="k9-note">lihat siapa mengerjakan apa, berurutan</span>
+    </div>
+    <div class="flow" id="k9flow" style="justify-content:center;gap:6px">
+      <div class="node" style="flex:1 1 110px"><div class="nm">kubectl</div><div class="ds">apply -f deploy.yaml</div></div>
+      <span class="arrow">&rarr;</span>
+      <div class="node" style="flex:1 1 110px"><div class="nm">apiserver</div><div class="ds">validasi + simpan</div></div>
+      <span class="arrow">&rarr;</span>
+      <div class="node" style="flex:1 1 110px"><div class="nm">etcd</div><div class="ds">tersimpan</div></div>
+      <span class="arrow">&rarr;</span>
+      <div class="node" style="flex:1 1 110px"><div class="nm">controller</div><div class="ds">sadar, buat Pod</div></div>
+      <span class="arrow">&rarr;</span>
+      <div class="node" style="flex:1 1 110px"><div class="nm">scheduler</div><div class="ds">pilih node</div></div>
+      <span class="arrow">&rarr;</span>
+      <div class="node" style="flex:1 1 110px"><div class="nm">kubelet</div><div class="ds">start container</div></div>
+    </div>
+    <p class="small" style="margin:16px 0 0">Kamu menulis file. Sisanya enam komponen bekerja tanpa kamu perintahkan lagi. Inilah inti Kubernetes.</p>
+  </div>
+
+  <div class="callout">
+    <span class="lbl">Cara membedakan tanpa menghafal</span>
+    <strong>Control plane</strong> = "otak, catatan, dan keputusan". <strong>Worker node</strong> = "otot dan sensor". Pod hanya pernah berjalan di worker node, tidak pernah di control plane.
+  </div>
+</section>
+
+<hr class="hr">
+
+<!-- ============ 10 OBJEK INTI ============ -->
+<section id="s10" class="sec">
+  <div class="kicker">10 · Kubernetes</div>
+  <h2>Objek inti: delapan benda yang menutupi 90% pekerjaan</h2>
+  <p class="lead">Belajar Kubernetes = belajar membaca dan menulis objek. Setiap objek punya <code>apiVersion</code>, <code>kind</code>, <code>metadata</code>, dan <code>spec</code>. Itu pola yang sama di semua manifest.</p>
+
+  <div class="grid g2" style="margin-top:20px">
+    <div class="card">
+      <div class="btnrow"><span class="tag b">Pod</span><span class="small">unit terkecil</span></div>
+      <h4 style="margin:10px 0 6px">Satu atau beberapa container yang selalu bersama</h4>
+      <p class="small" style="margin:0">Satu IP, satu namespace jaringan, volume bisa dibagi. Container di dalam pod selalu dijadwalkan bersama. Pod bersifat sementara: <strong>jangan</strong> mengelolanya langsung.</p>
+    </div>
+    <div class="card">
+      <div class="btnrow"><span class="tag g">Deployment</span><span class="small">paling sering dipakai</span></div>
+      <h4 style="margin:10px 0 6px">Menjaga jumlah replika &amp; mengatur rollout</h4>
+      <p class="small" style="margin:0">Deklarasikan <code>replicas: 3</code> dan image apa. Deployment membuat ReplicaSet, ReplicaSet membuat Pod. Naik versi = ReplicaSet baru, yang lama dipertahankan untuk rollback.</p>
+    </div>
+    <div class="card">
+      <div class="btnrow"><span class="tag y">Service</span><span class="small">alamat stabil</span></div>
+      <h4 style="margin:10px 0 6px">IP virtual yang tidak berubah</h4>
+      <p class="small" style="margin:0">Pod lahir dan mati dengan IP berganti. Service memberi nama + VIP stabil, lalu memilih pod lewat <code>selector</code>. Tanpa Service, pod tidak bisa diandalkan alamatnya.</p>
+    </div>
+    <div class="card">
+      <div class="btnrow"><span class="tag y">Ingress</span><span class="small">pintu HTTP</span></div>
+      <h4 style="margin:10px 0 6px">Routing domain &amp; path ke Service</h4>
+      <p class="small" style="margin:0"><code>api.toko.id &rarr; svc/api</code>, <code>/admin &rarr; svc/admin</code>. Ingress hanya objek konfigurasi; harus ada <em>ingress controller</em> (NGINX, Traefik, Envoy) yang menjalankannya.</p>
+    </div>
+    <div class="card">
+      <div class="btnrow"><span class="tag n">ConfigMap</span><span class="small">konfigurasi non-rahasia</span></div>
+      <h4 style="margin:10px 0 6px">Setting tanpa rebuild image</h4>
+      <p class="small" style="margin:0">Bisa masuk sebagai environment variable atau file yang di-mount. Ubah ConfigMap &rarr; <code>rollout restart</code> agar nilai baru terbaca.</p>
+    </div>
+    <div class="card">
+      <div class="btnrow"><span class="tag r">Secret</span><span class="small">rahasia</span></div>
+      <h4 style="margin:10px 0 6px">Password, token, kunci</h4>
+      <p class="small" style="margin:0">Secara default hanya base64 (bukan enkripsi!). Di produksi, aktifkan enkripsi at-rest atau pakai Secret Manager eksternal (Vault, AWS Secrets Manager) lewat CSI driver.</p>
+    </div>
+    <div class="card">
+      <div class="btnrow"><span class="tag n">StatefulSet</span><span class="small">untuk database</span></div>
+      <h4 style="margin:10px 0 6px">Identitas dan disk yang tetap</h4>
+      <p class="small" style="margin:0">Nama pod berurutan (<code>db-0</code>, <code>db-1</code>), masing-masing punya PVC sendiri. Dipakai untuk Postgres cluster, Kafka, ZooKeeper, Elasticsearch.</p>
+    </div>
+    <div class="card">
+      <div class="btnrow"><span class="tag n">Job / CronJob</span><span class="small">tugas selesai</span></div>
+      <h4 style="margin:10px 0 6px">Proses yang harus sampai selesai</h4>
+      <p class="small" style="margin:0">Job menjalankan pod sampai berhasil lalu berhenti (migrasi DB, backfill data). CronJob menjadwalkannya (laporan harian, sinkronisasi tiap jam).</p>
+    </div>
+  </div>
+
+  <h3>Manifest minimum yang serius: Deployment + Service</h3>
+  <div class="codewrap"><button class="copy">copy</button><pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  labels: { app: api }
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: api }
+  template:
+    metadata:
+      labels: { app: api }
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/toko/api:1.4
+          ports: [ { containerPort: 3000 } ]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef: { name: db-secret, key: url }
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits:   { cpu: "500m", memory: "512Mi" }
+          readinessProbe:
+            httpGet: { path: /health, port: 3000 }
+            initialDelaySeconds: 3
+          livenessProbe:
+            httpGet: { path: /health, port: 3000 }
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  selector: { app: api }        <span class="c"># cocokkan label pod</span>
+  ports:
+    - port: 80
+      targetPort: 3000</code></pre></div>
+
+  <h4>Tiga hal yang wajib diperhatikan di manifest di atas</h4>
+  <ul>
+    <li><strong><code>requests</code> vs <code>limits</code>.</strong> Requests dipakai scheduler untuk memilih node; limits adalah batas keras. Kalau memori tembus limit, container dibunuh dengan status <code>OOMKilled</code>. Tanpa requests, pod jadi rebutan dan bisa ter-<em>evict</em>.</li>
+    <li><strong><code>readinessProbe</code> menentukan apakah pod boleh menerima trafik.</strong> Pod bisa <code>Running</code> tapi belum siap. Tanpa readiness probe, permintaan tetap dikirim ke pod yang belum bisa melayani.</li>
+    <li><strong><code>livenessProbe</code> menyembuhkan aplikasi yang macet.</strong> Gagal berulang &rarr; container di-restart. Hati-hati: probe yang terlalu ketat jadi penyebab restart-loop sendiri.</li>
+  </ul>
+</section>
+<hr class="hr">
+
+<!-- ============ 11 SERVICE & NETWORKING K8S ============ -->
+<section id="s11" class="sec">
+  <div class="kicker">11 · Kubernetes</div>
+  <h2>Service: bagaimana trafik menemukan pod yang benar</h2>
+  <p class="lead">Pod itu sekali pakai: mati, dibuat ulang, dapat IP baru. Service adalah lapisan nama yang tetap. Ia tidak "menjadi" pod — ia hanya tahu daftar IP pod yang cocok dengan <code>selector</code>-nya, lalu membagi trafik.</p>
+
+  <h3>Animasi: perjalanan satu request sampai ke container</h3>
+  <div class="sim" id="sim-journey">
+    <div class="sim-bar"><div class="dots"><i></i><i></i><i></i></div><span class="t">GET https://toko.id/api/products</span></div>
+    <div class="sim-body">
+      <div class="btnrow">
+        <button class="btn" id="jr-go">Kirim request</button>
+        <span class="small" id="jr-note">setiap klik memilih pod yang berbeda</span>
+      </div>
+      <div class="plane" id="jr-box" style="position:relative;overflow:hidden;margin-top:14px">
+        <div class="pl-t">jalur request</div>
+        <div class="flow" id="jr-flow" style="justify-content:space-between;gap:6px">
+          <div class="node" data-stage><div class="nm">Browser</div><div class="ds">toko.id/api/products</div></div>
+          <div class="node" data-stage><div class="nm">Ingress</div><div class="ds">cocokkan host + path</div></div>
+          <div class="node" data-stage><div class="nm">Service api</div><div class="ds">pilih endpoint sehat</div></div>
+          <div class="node" data-stage id="jr-pod"><div class="nm">Pod api</div><div class="ds">proses request</div></div>
+        </div>
+        <div class="pulse" id="jr-token"><div class="token-ring"></div></div>
+      </div>
+      <div class="term" id="jr-term" style="margin-top:14px;min-height:110px"><span class="dim">Tekan "Kirim request".</span></div>
+    </div>
+  </div>
+
+  <h3>Simulasi: empat jenis akses</h3>
+  <div class="sim" id="sim-svc">
+    <div class="sim-bar"><div class="dots"><i></i><i></i><i></i></div><span class="t">dari mana trafik bisa masuk?</span></div>
+    <div class="sim-body">
+      <div class="btnrow" id="svc-modes">
+        <button class="btn ghost" data-svc="clusterip">ClusterIP</button>
+        <button class="btn ghost" data-svc="nodeport">NodePort</button>
+        <button class="btn ghost" data-svc="lb">LoadBalancer</button>
+        <button class="btn ghost" data-svc="ingress">Ingress</button>
+      </div>
+      <div class="plane" style="margin-top:16px" id="svc-diagram"></div>
+      <div class="plane" style="margin-top:12px">
+        <div class="pl-t">ringkas</div>
+        <div id="svc-note" style="font-size:14px"></div>
+      </div>
+      <div class="codewrap" style="margin-top:12px"><pre id="svc-yaml" style="font-size:12.5px"></pre></div>
+    </div>
+  </div>
+
+  <h3>Traffic dibagi ke pod: lihat sendiri</h3>
+  <div class="sim" id="sim-lb">
+    <div class="sim-bar"><div class="dots"><i></i><i></i><i></i></div><span class="t">10 permintaan ke Service "api"</span></div>
+    <div class="sim-body">
+      <div class="btnrow">
+        <button class="btn" id="lb-go">Kirim 10 permintaan</button>
+        <button class="btn ghost" id="lb-kill">Bunuh satu pod, lalu kirim lagi</button>
+      </div>
+      <div id="lb-pods" class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px"></div>
+      <div class="term" id="lb-term" style="margin-top:14px;min-height:110px"><span class="dim">Setiap kali pod mati, Service otomatis mengeluarkannya dari daftar endpoint.</span></div>
+    </div>
+  </div>
+
+  <h4>Menulis dan membaca Service</h4>
+  <div class="codewrap"><button class="copy">copy</button><pre><code>apiVersion: v1
+kind: Service
+metadata: { name: api }
+spec:
+  type: ClusterIP            <span class="c"># ClusterIP | NodePort | LoadBalancer</span>
+  selector: { app: api }     <span class="c"># label pod yang ikut</span>
+  ports:
+    - port: 80               <span class="c"># port Service</span>
+      targetPort: 3000       <span class="c"># port container</span>
+
+<span class="c"># Cek dari terminal</span>
+kubectl get svc api                  <span class="c"># lihat CLUSTER-IP</span>
+kubectl get endpoints api            <span class="c"># daftar IP pod yang aktif</span>
+kubectl port-forward svc/api 8080:80 <span class="c"># uji lokal tanpa membuka apa pun</span></code></pre></div>
+
+  <div class="callout idea">
+    <span class="lbl">Hafalkan satu pola DNS</span>
+    <code>api.default.svc.cluster.local</code> — dari pod mana pun di cluster yang sama, cukup <code>http://api</code>.
+    Pola ini yang membuat kode aplikasi tidak perlu tahu IP apa pun.
+  </div>
+</section>
+
+<hr class="hr">
+
+<!-- ============ 12 DEPLOYMENT & ROLLOUT ============ -->
+<section id="s12" class="sec">
+  <div class="kicker">12 · Kubernetes</div>
+  <h2>Deployment &amp; rollout: naik versi tanpa pengguna merasa</h2>
+  <p class="lead">Yang membuat Deployment istimewa bukan "menjalankan container", tapi bisa <strong>berganti versi bergiliran</strong> dan <strong>kembali ke versi lama dalam satu perintah</strong>.</p>
+
+  <div class="sim" id="sim-roll">
+    <div class="sim-bar"><div class="dots"><i></i><i></i><i></i></div><span class="t">kubectl set image deploy/api api=api:2.0</span></div>
+    <div class="sim-body">
+      <div class="btnrow">
+        <button class="btn" id="roll-step">Langkah berikutnya</button>
+        <button class="btn ghost" id="roll-auto">Jalankan otomatis</button>
+        <button class="btn ghost" id="roll-undo">rollout undo</button>
+        <button class="btn ghost" id="roll-reset">Reset</button>
+        <span class="small" id="roll-phase"></span>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="plane">
+          <div class="pl-t">ReplicaSet v1 (lama)</div>
+          <div id="rs-old" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+        </div>
+        <div class="plane">
+          <div class="pl-t">ReplicaSet v2 (baru)</div>
+          <div id="rs-new" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+        </div>
+      </div>
+      <div class="term" id="roll-term" style="margin-top:14px;min-height:130px">
+<span class="dim">Tekan "Langkah berikutnya" untuk mengubah satu pod pada satu waktu.</span></div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card tight"><div class="small">maxSurge: 1 &mdash; boleh sesaat ada 4 pod</div></div>
+        <div class="card tight"><div class="small">maxUnavailable: 0 &mdash; kapasitas melayani tidak boleh turun</div></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Perintah yang kamu pakai setiap hari</h3>
+  <div class="codewrap"><button class="copy">copy</button><pre><code>kubectl set image deploy/api api=ghcr.io/toko/api:2.0   <span class="c"># mulai rollout</span>
+kubectl rollout status deploy/api                        <span class="c"># pantau</span>
+kubectl rollout history deploy/api                       <span class="c"># daftar versi</span>
+kubectl rollout undo deploy/api                          <span class="c"># balik ke versi sebelumnya</span>
+kubectl rollout restart deploy/api                       <span class="c"># restart tanpa ganti image</span>
+kubectl scale deploy/api --replicas=6                    <span class="c"># ubah jumlah pod</span>
+kubectl describe deploy/api                              <span class="c"># baca kejadian terakhir di bagian Events</span></code></pre></div>
+
+  <h4>Kapan rollout gagal — dan kenapa Kubernetes menyelamatkanmu</h4>
+  <p>Kalau <code>readinessProbe</code> gagal pada pod baru, rollout berhenti sendiri dan pod lama tetap melayani.
+  Kondisi ini terlihat sebagai <code>ProgressDeadlineExceeded</code>. Perbaikannya: <code>kubectl rollout undo</code>. Bandingkan dengan pendekatan manual: kamu baru tahu setelah pengguna mengeluh.</p>
+
+  <div class="callout warn">
+    <span class="lbl">Strategi lain yang perlu kamu tahu</span>
+    <strong>Recreate</strong>: matikan semua lalu nyalakan baru — boleh downtime, cocok untuk migrasi skema. <strong>RollingUpdate</strong>: default dan hampir selalu benar.
+    Untuk uji versi baru dengan sebagian kecil trafik, pakai Service kedua + two Deployments (sering disebut blue-green) atau <em>canary</em> berbasis argocd/istio.
+  </div>
+</section>
+<hr class="hr">
+
+<!-- ============ 13 PLAYGROUND ============ -->
+<section id="s13" class="sec">
+  <div class="kicker">13 · Kubernetes</div>
+  <h2>Playground kubectl: cluster sungguhan, tanpa biaya</h2>
+  <p class="lead">Ini simulator cluster kecil. Perintah yang kamu ketik di sini berperilaku seperti aslinya: pod dibunuh lalu dihidupkan ulang, skala bertambah, rollout berjalan bergiliran.</p>
+
+  <div class="sim" id="sim-kube">
+    <div class="sim-bar"><div class="dots"><i></i><i></i><i></i></div><span class="t">cluster: tokopark (2 node)</span></div>
+    <div class="sim-body">
+      <div class="btnrow">
+        <button class="btn sm ghost" id="kq-kill">bunuh satu pod</button>
+        <button class="btn sm ghost" id="kq-scale">scale ke 5</button>
+        <button class="btn sm ghost" id="kq-v2">set image :2.0</button>
+        <button class="btn sm ghost" id="kq-drain">node-2 not ready</button>
+        <span class="small" id="kube-status">3/3 pod siap</span>
+      </div>
+
+      <div class="grid g2" style="margin-top:16px" id="kube-nodes"></div>
+
+      <div class="term" id="kube-term" style="margin-top:14px;min-height:260px;max-height:420px"></div>
+      <div class="prompt">
+        <span>~/tokopark $</span>
+        <input id="kube-in" placeholder="kubectl get pods   (ketik: help)" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="chips" id="kube-chips"></div>
+    </div>
+  </div>
+
+  <h4>Perintah yang didukung simulator</h4>
+  <div class="grid g2">
+    <div class="card tight"><pre style="font-size:12px;padding:14px">kubectl get nodes
+kubectl get pods
+kubectl get deploy
+kubectl get svc
+kubectl get events
+kubectl describe pod &lt;nama&gt;
+kubectl logs &lt;nama&gt;</pre></div>
+    <div class="card tight"><pre style="font-size:12px;padding:14px">kubectl scale deploy api --replicas=5
+kubectl set image deploy/api api=ghcr.io/toko/api:2.0
+kubectl rollout status deploy/api
+kubectl rollout undo deploy/api
+kubectl delete pod &lt;nama&gt;
+kubectl top pods
+kubectl apply -f app.yaml</pre></div>
+  </div>
+
+  <div class="callout">
+    <span class="lbl">Yang harus kamu perhatikan saat bermain</span>
+    Hapus satu pod, lalu jalankan <code>kubectl get pods</code> dua kali: nama pod berubah, jumlahnya kembali tiga.
+    Kamu tidak pernah menyuruhnya tumbuh kembali — Deployment yang melakukannya. Itulah <em>self-healing</em>, dan itu satu-satunya alasan Kubernetes ada.
+  </div>
+</section>
+<hr class="hr">
+
+<!-- ============ 14 STUDI KASUS ============ -->
+<section id="s14" class="sec">
+  <div class="kicker">14 · Praktik</div>
+  <h2>Studi kasus nyata: empat pola yang benar-benar dipakai</h2>
+  <p class="lead">Setiap pola di bawah adalah kombinasi objek yang sudah kamu pelajari. Perhatikan <strong>kenapa</strong> objek itu dipilih, bukan hanya daftar namanya.</p>
+
+  <!-- CASE 1 -->
+  <div class="card" style="padding:0;overflow:hidden;margin-top:26px">
+    <div style="padding:24px 24px 0">
+      <div class="btnrow"><span class="tag g">Kasus 1</span><span class="small">retail · 12rb pesanan/hari</span></div>
+      <h3 style="margin:12px 0 6px">E-commerce: monolit dipecah, tapi database tetap satu</h3>
+      <p class="small" style="margin:0 0 18px">Toko online dengan 4 layanan yang skalanya berbeda-beda. Saat flash sale, hanya <em>checkout</em> dan <em>katalog</em> yang meledak; admin tidak butuh tambahan apa pun.</p>
+    </div>
+    <div style="padding:0 24px 24px">
+      <div class="flow" style="gap:8px">
+        <div class="node ghost" style="flex:0 0 auto"><div class="nm">Pengguna</div></div>
+        <span class="arrow">&rarr;</span>
+        <div class="node" style="flex:1 1 120px"><div class="nm">Ingress</div><div class="ds">toko.id, /api</div></div>
+        <span class="arrow">&rarr;</span>
+        <div class="node" style="flex:1 1 120px"><div class="nm">Service: web</div><div class="ds">Next.js, 2 pod</div></div>
+        <span class="arrow">&rarr;</span>
+        <div class="node" style="flex:1 1 120px"><div class="nm">Service: api</div><div class="ds">Node, 3&ndash;10 pod (HPA)</div></div>
+      </div>
+      <div class="flow" style="gap:8px;margin-top:10px">
+        <div class="node" style="flex:1 1 140px"><div class="nm">Deploy: checkout</div><div class="ds">HPA cpu 70%</div></div>
+        <div class="node" style="flex:1 1 140px"><div class="nm">Deploy: katalog</div><div class="ds">HPA + cache</div></div>
+        <div class="node" style="flex:1 1 140px"><div class="nm">Deploy: admin</div><div class="ds">1 replika cukup</div></div>
+        <div class="node" style="flex:1 1 140px"><div class="nm">StatefulSet: postgres</div><div class="ds">PVC 100Gi</div></div>
+        <div class="node" style="flex:1 1 140px"><div class="nm">Deploy: redis</div><div class="ds">cache + queue</div></div>
+      </div>
+
+      <table style="margin-top:18px">
+        <thead><tr><th style="width:26%">Keputusan</th><th>Alasan</th></tr></thead>
+        <tbody>
+          <tr><td>Postgres pakai <code>StatefulSet</code> + PVC</td><td>Butuh identitas tetap dan disk yang bertahan saat pod berpindah node</td></tr>
+          <tr><td>Hanya <code>checkout</code> yang punya HPA</td><td>HPA pada layanan yang trafiknya datar hanya menambah biaya dan kompleksitas</td></tr>
+          <tr><td>Katalog pakai Redis</td><td>Query produk dibaca berulang; cache memotong beban database sampai 80%</td></tr>
+          <tr><td>Secret untuk kredensial DB</td><td>Jangan pernah menaruh connection string di image atau ConfigMap</td></tr>
+          <tr><td>Namespace terpisah: <code>prod</code> dan <code>staging</code></td><td>Isolasi, quota, dan RBAC yang berbeda per lingkungan</td></tr>
+        </tbody>
+      </table>
+
+      <div class="codewrap"><button class="copy">copy</button><pre><code><span class="c"># Potongan HPA untuk checkout</span>
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: checkout }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: checkout }
+  minReplicas: 3
+  maxReplicas: 12
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: 70 }</code></pre></div>
+      <p class="small" style="margin:0"><strong>Pelajaran:</strong> HPA bekerja dari <code>requests</code>. Kalau <code>requests.cpu</code> tidak diisi, persentase utilisasi tidak bisa dihitung dan HPA tidak akan bergerak.</p>
+    </div>
+  </div>
+
+  <!-- CASE 2 -->
+  <div class="card" style="padding:0;overflow:hidden;margin-top:20px">
+    <div style="padding:24px 24px 0">
+      <div class="btnrow"><span class="tag b">Kasus 2</span><span class="small">tim produk · 15 rilis/minggu</span></div>
+      <h3 style="margin:12px 0 6px">CI/CD: dari <code>git push</code> ke produksi tanpa tangan manusia</h3>
+      <p class="small" style="margin:0 0 18px">Tim sebelumnya rilis manual: SSH ke server, <code>git pull</code>, restart. Sekarang satu push memicu seluruh rantai. Perhatikan bahwa Kubernetes hanya menerima satu langkah di ujung rantai.</p>
+    </div>
+    <div style="padding:0 24px 24px">
+      <div class="flow" style="gap:6px">
+        <div class="node" style="flex:1 1 110px"><div class="nm">git push</div><div class="ds">main branch</div></div>
+        <span class="arrow">&rarr;</span>
+        <div class="node" style="flex:1 1 110px"><div class="nm">CI: test</div><div class="ds">unit + lint</div></div>
+        <span class="arrow">&rarr;</span>
+        <div class="node" style="flex:1 1 110px"><div class="nm">docker build</div><div class="ds">+ tag sha commit</div></div>
+        <span class="arrow">&rarr;</span>
+        <div class="node" style="flex:1 1 110px"><div class="nm">push registry</div><div class="ds">ghcr.io</div></div>
+        <span class="arrow">&rarr;</span>
+        <div class="node" style="flex:1 1 110px"><div class="nm">kubectl set image</div><div class="ds">rolling update</div></div>
+        <span class="arrow">&rarr;</span>
+        <div class="node" style="flex:1 1 110px"><div class="nm">smoke test</div><div class="ds">gagal? undo</div></div>
+      </div>
+
+      <div class="codewrap"><button class="copy">copy</button><pre><code><span class="c"># .github/workflows/deploy.yml (bagian pentingnya)</span>
+- name: Build &amp; push image
+  run: |
+    docker build -t ghcr.io/toko/api:${{ github.sha }} .
+    docker push ghcr.io/toko/api:${{ github.sha }}
+
+- name: Deploy ke cluster
+  run: |
+    kubectl set image deploy/api \
+      api=ghcr.io/toko/api:${{ github.sha }}
+    kubectl rollout status deploy/api --timeout=120s
+
+- name: Rollback jika rollout gagal
+  if: failure()
+  run: kubectl rollout undo deploy/api</code></pre></div>
+
+      <table>
+        <thead><tr><th style="width:26%">Praktik kunci</th><th>Kenapa penting</th></tr></thead>
+        <tbody>
+          <tr><td>Tag image = <strong>SHA commit</strong>, bukan <code>:latest</code></td><td>Bisa tahu persis kode mana yang berjalan, dan rollback jadi deterministik</td></tr>
+          <tr><td><code>rollout status --timeout</code></td><td>Pipeline gagal cepat kalau pod tidak siap, bukan "terlihat sukses"</td></tr>
+          <tr><td>Ubahan cluster lewat manifest, bukan klik dashboard</td><td>Keadaan cluster selalu bisa direproduksi dari git (gitops)</td></tr>
+          <tr><td>Image kecil + layer cached di CI</td><td>Waktu deploy turun dari 8 menit ke 90 detik</td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin:0"><strong>Pelajaran:</strong> Kubernetes tidak menggantikan CI/CD. Ia hanya menyediakan satu tombol bersih di ujungnya: <code>set image</code> plus mekanisme rollback.</p>
+    </div>
+  </div>
+
+  <!-- CASE 3 -->
+  <div class="card" style="padding:0;overflow:hidden;margin-top:20px">
+    <div style="padding:24px 24px 0">
+      <div class="btnrow"><span class="tag y">Kasus 3</span><span class="small">data team · inference + batch</span></div>
+      <h3 style="margin:12px 0 6px">Serving model ML: dua bentuk beban, dua objek berbeda</h3>
+      <p class="small" style="margin:0 0 18px">Model rekomendasi dipakai dua cara: <em>online</em> (dipanggil per permintaan, harus cepat) dan <em>batch</em> (dihitung tiap malam, harus selesai). Keduanya tidak boleh memakai objek yang sama.</p>
+    </div>
+    <div style="padding:0 24px 24px">
+      <div class="grid g2">
+        <div class="plane">
+          <div class="pl-t">online — Deployment + HPA</div>
+          <p class="small" style="margin-top:0">Pod <code>rec-api</code> melayani <code>POST /recommend</code>. Model dibakar ke dalam image (atau diambil dari object storage saat start). Skala naik saat jam sibuk.</p>
+          <pre style="font-size:11.5px;padding:12px">resources:
+  requests: { cpu: 500m, memory: 1Gi }
+  limits:   { cpu: "2",  memory: 2Gi }</pre>
+          <p class="small" style="margin:10px 0 0">Model besar = butuh memori besar. Angka <code>requests</code> di sini bukan formalitas: tanpanya pod akan Pending atau OOMKilled.</p>
+        </div>
+        <div class="plane">
+          <div class="pl-t">batch — CronJob</div>
+          <p class="small" style="margin-top:0">Setiap pukul 02.00, job menghitung ulang rekomendasi untuk semua pengguna lalu menulisnya ke database.</p>
+          <pre style="font-size:11.5px;padding:12px">schedule: "0 2 * * *"
+restartPolicy: OnFailure
+backoffLimit: 3</pre>
+          <p class="small" style="margin:10px 0 0"><code>CronJob</code> membuat <code>Job</code>, <code>Job</code> membuat <code>Pod</code>. Kalau gagal ia mengulang sampai batasnya, dan kamu bisa lihat jumlah sukses di <code>status</code>.</p>
+        </div>
+      </div>
+      <table style="margin-top:18px">
+        <thead><tr><th style="width:26%">Detail produksi</th><th>Alasan</th></tr></thead>
+        <tbody>
+          <tr><td>GPU node diberi <em>taint</em></td><td>Agar pod biasa tidak "mencuri" node GPU yang mahal; hanya pod dengan <em>toleration</em> yang boleh masuk</td></tr>
+          <tr><td>Model di image, bukan di volume</td><td>Image immutable = bukan sumber bug; memperbarui model = rilis baru, bisa di-rollback</td></tr>
+          <tr><td><code>startupProbe</code> panjang</td><td>Memuat bobot model butuh 30&ndash;60 detik; tanpa startupProbe, liveness probe akan membunuhnya di tengah loading</td></tr>
+          <tr><td>CronJob + <code>concurrencyPolicy: Forbid</code></td><td>Mencegah dua job batch berjalan bersamaan dan saling menimpa data</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CASE 4 -->
+  <div class="card" style="padding:0;overflow:hidden;margin-top:20px">
+    <div style="padding:24px 24px 0">
+      <div class="btnrow"><span class="tag n">Kasus 4</span><span class="small">tim internal · mulai murah</span></div>
+      <h3 style="margin:12px 0 6px">Kalau Kubernetes masih terlalu berat: rute naik bertahap</h3>
+      <p class="small" style="margin:0 0 18px">Banyak tim gagal karena langsung lompat ke Kubernetes. Urutan yang lebih realistis:</p>
+    </div>
+    <div style="padding:0 24px 24px">
+      <table>
+        <thead><tr><th style="width:14%">Tahap</th><th style="width:28%">Alat</th><th>Cocok untuk</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Docker lokal + Compose</td><td>Pengembangan. Semua orang punya lingkungan yang sama</td></tr>
+          <tr><td>2</td><td>Compose di satu VPS (systemd + Caddy/nginx)</td><td>Produksi kecil, satu aplikasi, biaya minimal</td></tr>
+          <tr><td>3</td><td>PaaS container (Cloud Run, Fly.io, Railway)</td><td>Butuh auto-scale &amp; HTTPS tapi tanpa mengurus control plane</td></tr>
+          <tr><td>4</td><td>Kubernetes terkelola (EKS, GKE, AKS)</td><td>Banyak service, banyak tim, butuh isolasi &amp; kepatuhan</td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin:0"><strong>Pelajaran:</strong> container adalah keterampilan inti yang dipakai di tahap 1 sampai 4. Kubernetes adalah salah satu <em>opsi</em> di tahap 4, bukan tujuannya.</p>
+    </div>
+  </div>
+</section>
+<hr class="hr">
+
+<!-- ============ 15 TROUBLESHOOTING ============ -->
+<section id="s15" class="sec">
+  <div class="kicker">15 · Praktik</div>
+  <h2>Troubleshooting: baca gejalanya, jangan menebak</h2>
+  <p class="lead">Hampir semua masalah Kubernetes muncul sebagai salah satu dari tujuh status di bawah. Mengenali statusnya menghemat berjam-jam.</p>
+
+  <table>
+    <thead><tr><th style="width:20%">Status</th><th style="width:34%">Penyebab tersering</th><th>Langkah pertama</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="tag r">CrashLoopBackOff</span></td>
+        <td>Aplikasi crash saat start: config salah, DB belum siap, dependency hilang, port bentrok</td>
+        <td><code>kubectl logs &lt;pod&gt; --previous</code> lalu <code>kubectl describe pod</code></td>
+      </tr>
+      <tr>
+        <td><span class="tag r">ImagePullBackOff</span></td>
+        <td>Nama image/tag salah, registry private tanpa <code>imagePullSecret</code>, atau belum login</td>
+        <td><code>kubectl describe pod</code> &rarr; baca pesan di bagian Events</td>
+      </tr>
+      <tr>
+        <td><span class="tag y">Pending</span></td>
+        <td>Node tidak punya resource cukup, taint tidak ditoleransi, PVC belum ter-bind, affinity tidak cocok</td>
+        <td><code>kubectl describe pod</code> &rarr; Events menyebut alasan scheduler menolak</td>
+      </tr>
+      <tr>
+        <td><span class="tag r">OOMKilled</span></td>
+        <td>Pemakaian memori melewati <code>limits.memory</code> (exit code 137)</td>
+        <td>Naikkan limit atau perbaiki kebocoran memori. Cek <code>kubectl top pods</code></td>
+      </tr>
+      <tr>
+        <td><span class="tag y">ContainerCreating</span></td>
+        <td>Menunggu volume, image besar masih diunduh, atau network plugin bermasalah</td>
+        <td>Tunggu 30 detik; kalau menetap, <code>describe pod</code> &rarr; Events</td>
+      </tr>
+      <tr>
+        <td><span class="tag r">503 / tidak ada respons</span></td>
+        <td><code>selector</code> Service tidak cocok dengan label pod &rarr; endpoints kosong</td>
+        <td><code>kubectl get endpoints &lt;svc&gt;</code> — kalau kosong, labelnya salah</td>
+      </tr>
+      <tr>
+        <td><span class="tag n">Evicted</span></td>
+        <td>Node kehabisan disk atau memori; pod dikorbankan</td>
+        <td><code>kubectl describe node</code> &rarr; lihat bagian Conditions dan pressure</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Empat perintah yang menyelesaikan 80% kasus</h3>
+  <div class="codewrap"><button class="copy">copy</button><pre><code>kubectl get pods -o wide            <span class="c"># status + node + IP</span>
+kubectl describe pod &lt;nama&gt;         <span class="c"># bagian Events adalah kuncinya</span>
+kubectl logs &lt;nama&gt; --previous      <span class="c"># log container yang sudah mati</span>
+kubectl get events --sort-by=.lastTimestamp   <span class="c"># kronologi kejadian cluster</span></code></pre></div>
+
+  <div class="callout warn">
+    <span class="lbl">Kebiasaan yang membuang waktu</span>
+    Mengulang <code>kubectl apply</code> atau <code>rollout restart</code> terus-menerus tanpa membaca Events.
+    Perubahan konfigurasi jarang memperbaiki masalah tanpa diagnosis — dan kamu kehilangan jejak kejadiannya.
+  </div>
+
+  <details><summary>Sisi Docker: error yang paling sering ditemui</summary>
+    <div class="body">
+      <ul style="margin-bottom:0">
+        <li><strong>port is already allocated</strong> &rarr; ada container lain di port itu. <code>docker ps</code>, atau <code>lsof -i :8080</code>.</li>
+        <li><strong>exec format error</strong> &rarr; image di-build untuk arsitektur berbeda (misal ARM di Mac lalu dijalankan di x86). Pakai <code>docker buildx build --platform linux/amd64</code>.</li>
+        <li><strong>Tidak bisa connect ke DB</strong> &rarr; aplikasi memakai <code>localhost</code>, bukan nama service. Di dalam container, <code>localhost</code> adalah container itu sendiri.</li>
+        <li><strong>Disk penuh</strong> &rarr; image &amp; container lama menumpuk. <code>docker system df</code> lalu <code>docker system prune -a</code>.</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<hr class="hr">
+
+<!-- ============ 16 CHEAT SHEET ============ -->
+<section id="s16" class="sec">
+  <div class="kicker">16 · Praktik</div>
+  <h2>Cheat sheet: dua tabel untuk dicari cepat</h2>
+
+  <h3>Docker</h3>
+  <table>
+    <thead><tr><th style="width:42%">Perintah</th><th>Artinya</th></tr></thead>
+    <tbody>
+      <tr><td><code>docker build -t app:1.0 .</code></td><td>Bangun image dari Dockerfile</td></tr>
+      <tr><td><code>docker run -d -p 8080:3000 app:1.0</code></td><td>Jalankan di latar, port host 8080 &rarr; container 3000</td></tr>
+      <tr><td><code>docker ps -a</code></td><td>Semua container, termasuk yang mati</td></tr>
+      <tr><td><code>docker logs -f app</code></td><td>Ikuti output aplikasi</td></tr>
+      <tr><td><code>docker exec -it app sh</code></td><td>Masuk shell ke container yang berjalan</td></tr>
+      <tr><td><code>docker inspect app</code></td><td>Detail lengkap dalam JSON</td></tr>
+      <tr><td><code>docker stop app &amp;&amp; docker rm app</code></td><td>Matikan lalu hapus</td></tr>
+      <tr><td><code>docker rmi app:1.0</code></td><td>Hapus image</td></tr>
+      <tr><td><code>docker volume ls</code></td><td>Daftar volume</td></tr>
+      <tr><td><code>docker stats</code></td><td>CPU/RAM per container secara langsung</td></tr>
+      <tr><td><code>docker compose up -d</code></td><td>Jalankan seluruh stack dari compose.yaml</td></tr>
+      <tr><td><code>docker compose down -v</code></td><td>Hentikan dan hapus volume</td></tr>
+    </tbody>
+  </table>
+
+  <h3>kubectl</h3>
+  <table>
+    <thead><tr><th style="width:42%">Perintah</th><th>Artinya</th></tr></thead>
+    <tbody>
+      <tr><td><code>kubectl apply -f app.yaml</code></td><td>Buat atau perbarui resource secara deklaratif</td></tr>
+      <tr><td><code>kubectl get pods -o wide</code></td><td>Daftar pod + node + IP</td></tr>
+      <tr><td><code>kubectl get all</code></td><td>Ringkasan semua objek di namespace</td></tr>
+      <tr><td><code>kubectl describe pod &lt;nama&gt;</code></td><td>Detail + Events (sumber diagnosis utama)</td></tr>
+      <tr><td><code>kubectl logs -f &lt;pod&gt;</code></td><td>Stream log; tambah <code>--previous</code> untuk container yang mati</td></tr>
+      <tr><td><code>kubectl exec -it &lt;pod&gt; -- sh</code></td><td>Masuk ke container</td></tr>
+      <tr><td><code>kubectl port-forward svc/api 8080:80</code></td><td>Terowongan lokal ke Service</td></tr>
+      <tr><td><code>kubectl scale deploy/api --replicas=5</code></td><td>Ubah jumlah replika</td></tr>
+      <tr><td><code>kubectl set image deploy/api api=app:2.0</code></td><td>Picu rolling update</td></tr>
+      <tr><td><code>kubectl rollout status deploy/api</code></td><td>Pantau rollout</td></tr>
+      <tr><td><code>kubectl rollout undo deploy/api</code></td><td>Kembali ke versi sebelumnya</td></tr>
+      <tr><td><code>kubectl delete pod &lt;nama&gt;</code></td><td>Hapus pod (Deployment akan menggantinya)</td></tr>
+      <tr><td><code>kubectl top pods</code></td><td>Pemakaian CPU/memori (perlu metrics-server)</td></tr>
+      <tr><td><code>kubectl get events --sort-by=.lastTimestamp</code></td><td>Kronologi kejadian terbaru</td></tr>
+      <tr><td><code>kubectl config use-context prod</code></td><td>Ganti cluster aktif (hati-hati: cek konteks sebelum menghapus apa pun)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <span class="lbl">Biasakan</span>
+    <code>alias k=kubectl</code> dan <code>alias kgp='kubectl get pods -o wide'</code>.
+    Sebelum perintah destruktif, selalu jalankan <code>kubectl config current-context</code> — salah konteks berarti salah cluster.
+  </div>
+</section>
+
+<hr class="hr">
+
+<!-- ============ 17 KUIS ============ -->
+<section id="s17" class="sec">
+  <div class="kicker">17 · Praktik</div>
+  <h2>Kuis pemahaman: 12 pertanyaan</h2>
+  <p class="lead">Jawab dulu, baru lihat penjelasannya. Target: minimal 9 benar.</p>
+  <div id="quiz" style="margin-top:24px"></div>
+  <div class="card" style="margin-top:10px">
+    <div class="btnrow" style="justify-content:space-between">
+      <div><strong id="quiz-score">0 / 12 benar</strong><div class="small" id="quiz-note">Pilih satu opsi pada tiap pertanyaan.</div></div>
+      <button class="btn ghost" id="quiz-reset">Ulangi kuis</button>
+    </div>
+  </div>
+</section>
+
+<hr class="hr">
+
+<!-- ============ 18 LAB ============ -->
+<section id="s18" class="sec">
+  <div class="kicker">18 · Praktik</div>
+  <h2>Lab berikutnya: lanjutkan di laptopmu</h2>
+  <p class="lead">Simulasi memberi pemahaman. Keterampilan datang dari terminal sungguhan. Ini urutannya.</p>
+
+  <h3>Persiapan (10 menit)</h3>
+  <div class="codewrap"><button class="copy">copy</button><pre><code><span class="c"># Docker Desktop / OrbStack / Colima — semua bisa</span>
+<span class="c"># Lalu, salah satu untuk cluster lokal:</span>
+brew install kind kubectl        <span class="c"># macOS (kind = kubernetes in docker)</span>
+kind create cluster --name latihan
+kubectl get nodes
+
+<span class="c"># Alternatif yang lebih ramah pemula: minikube</span>
+minikube start
+minikube dashboard</code></pre></div>
+
+  <h3>Lima latihan bertingkat</h3>
+  <div class="grid g2">
+    <div class="card tight">
+      <span class="tag n">Latihan 1</span>
+      <h4 style="margin-top:10px">Container pertama</h4>
+      <p class="small" style="margin:0">Tulis Dockerfile untuk aplikasi sederhana, build, jalankan dengan <code>-p 8080:...</code>, lalu hapus container dan pastikan datamu hilang — sengaja, agar bedanya dengan volume terasa.</p>
+    </div>
+    <div class="card tight">
+      <span class="tag n">Latihan 2</span>
+      <h4 style="margin-top:10px">Compose dua service</h4>
+      <p class="small" style="margin:0">API + Postgres. Pastikan API konek lewat <code>db:5432</code>, bukan <code>localhost</code>. Tambahkan healthcheck.</p>
+    </div>
+    <div class="card tight">
+      <span class="tag n">Latihan 3</span>
+      <h4 style="margin-top:10px">Deploy pertama ke kind</h4>
+      <p class="small" style="margin:0">Buat Deployment 2 replika + Service. Akses dengan <code>kubectl port-forward</code>. Kemudian hapus satu pod dan lihat nama barunya.</p>
+    </div>
+    <div class="card tight">
+      <span class="tag n">Latihan 4</span>
+      <h4 style="margin-top:10px">Uji self-healing &amp; rollout</h4>
+      <p class="small" style="margin:0">Naikkan versi image, pantau <code>rollout status</code>. Lalu sengaja pakai image yang salah — lihat kegagalannya, lakukan <code>rollout undo</code>.</p>
+    </div>
+    <div class="card tight">
+      <span class="tag n">Latihan 5</span>
+      <h4 style="margin-top:10px">Expose ke luar</h4>
+      <p class="small" style="margin:0">Pasang ingress-nginx, buat Ingress untuk dua service berbeda path. (Di kind: <code>kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml</code>)</p>
+    </div>
+    <div class="card tight">
+      <span class="tag n">Latihan 6</span>
+      <h4 style="margin-top:10px">Hapus dan ulangi dari nol</h4>
+      <p class="small" style="margin:0"><code>kind delete cluster</code>, lalu deploy ulang dari manifest yang kamu simpan di git. Kalau berhasil dalam sekali jalan, kamu sudah melakukan yang dimaksud <em>infrastructure as code</em>.</p>
+    </div>
+  </div>
+
+  <h3>Peta belajar setelah ini</h3>
+  <table>
+    <thead><tr><th style="width:26%">Keterampilan</th><th>Kenapa perlu</th></tr></thead>
+    <tbody>
+      <tr><td>Helm / Kustomize</td><td>Manifest untuk 3 lingkungan tidak harus ditulis tiga kali</td></tr>
+      <tr><td>GitOps (Argo CD, Flux)</td><td>Cluster mengejar isi git, bukan sebaliknya. Rollback = revert commit</td></tr>
+      <tr><td>Observability (Prometheus, Grafana, Loki)</td><td>Tanpa metrik dan log, debug di cluster itu menebak</td></tr>
+      <tr><td>Ingress + cert-manager</td><td>HTTPS otomatis dan routing domain yang rapi</td></tr>
+      <tr><td>RBAC &amp; NetworkPolicy</td><td>Wajib begitu ada lebih dari satu tim atau regulasi</td></tr>
+      <tr><td>Service mesh (Istio, Linkerd) — belakangan</td><td>Baru diperlukan setelah jumlah service besar dan butuh mTLS/tracing</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout idea">
+    <span class="lbl">Satu aturan penutup</span>
+    Kalau kamu bisa menjelaskan tiga kalimat ini tanpa melihat catatan, kamu sudah paham dasarnya:
+    <strong>(1)</strong> container adalah proses terisolasi dengan filesystem berlapis;
+    <strong>(2)</strong> Kubernetes menyimpan keinginanmu lalu terus-menerus mengejar keadaan itu;
+    <strong>(3)</strong> Service memberi nama stabil pada pod yang tidak stabil.
+  </div>
+
+  <p class="small" style="margin-top:40px">Panduan ini disimpan sebagai satu file HTML mandiri di <code>artifacts/docker-kubernetes/panduan-docker-kubernetes.html</code>. Bisa dibuka tanpa internet.</p>
+</section>
+</main>
+</div>
+<script>
+(function(){
+'use strict';
+const $ = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.prototype.slice.call((r||document).querySelectorAll(s));
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+
+/* ---------- progress + reveal + scrollspy ---------- */
+const prog = $('#prog');
+window.addEventListener('scroll', ()=>{
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  prog.style.width = (h>0 ? (window.scrollY/h)*100 : 0) + '%';
+}, {passive:true});
+
+const revObs = new IntersectionObserver((es,o)=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); o.unobserve(e.target); } });
+},{threshold:.08});
+$$('.reveal').forEach(el=>revObs.observe(el));
+
+const links = $$('#nav a');
+const secs = links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const spy = new IntersectionObserver((es)=>{
+  es.forEach(e=>{
+    if(!e.isIntersecting) return;
+    links.forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+e.target.id));
+  });
+},{rootMargin:'-10% 0px -80% 0px', threshold:0});
+secs.forEach(s=>spy.observe(s));
+
+/* ---------- copy buttons ---------- */
+$$('.copy').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const pre = btn.parentElement.querySelector('pre');
+    const txt = pre ? pre.innerText : '';
+    const done = ()=>{ btn.textContent='tersalin'; setTimeout(()=>btn.textContent='copy',1200); };
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done).catch(done); }
+    else {
+      const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta);
+      ta.select(); try{ document.execCommand('copy'); }catch(e){} document.body.removeChild(ta); done();
+    }
+  });
+});
+
+/* ================= 01 isolasi ================= */
+(function(){
+  const btn = $('#iso-toggle'); if(!btn) return;
+  let inside = false;
+  const set = (pid,pn,fs,fn,net,nn)=>{
+    $('#iso-pid').textContent=pid; $('#iso-pid-note').textContent=pn;
+    $('#iso-fs').textContent=fs;   $('#iso-fs-note').textContent=fn;
+    $('#iso-net').textContent=net; $('#iso-net-note').textContent=nn;
+  };
+  btn.addEventListener('click', ()=>{
+    inside = !inside;
+    if(inside){
+      set('1','Aplikasi melihat dirinya sebagai satu-satunya proses di mesin (PID 1).','/app','Hanya melihat layer image + layer tulis miliknya. Tidak ada file host.','eth0 172.17.0.2','Network namespace sendiri: satu IP, satu antarmuka.');
+      btn.textContent='Keluarkan dari container'; btn.classList.add('ghost');
+    } else {
+      set('1287','Aplikasi melihat PID host — apa adanya, tanpa isolasi.','/','Melihat seluruh isi server, termasuk milik aplikasi lain.','eth0 10.0.0.5','Satu interface, dipakai bersama semua proses.');
+      btn.textContent='Masukkan aplikasi ke container'; btn.classList.remove('ghost');
+    }
+  });
+})();
+
+/* ================= 02 docker run anatomy ================= */
+(function(){
+  const btn=$('#run-btn'), reset=$('#run-reset'), term=$('#run-term');
+  if(!btn) return;
+  const HEAD='$ docker run -d --name web -p 8080:80 nginx:alpine\n';
+  const steps=[
+    ['dim','Mencari image "nginx:alpine" di cache lokal... tidak ada.'],
+    ['dim','Menghubungi registry-1.docker.io — mengambil manifest image.'],
+    ['ok','Pull selesai: 3 layer diunduh (total ~9.4 MB), sisanya dari cache.'],
+    ['dim','Membuat network sandbox: veth pair + IP 172.17.0.2 di bridge docker0.'],
+    ['dim','Menyiapkan overlayfs: layer image (read-only) ditumpuk + 1 layer tulis kosong.'],
+    ['dim','Menerapkan namespaces (pid, net, mnt, uts, ipc) dan cgroup limit.'],
+    ['dim','Menjalankan proses utama sebagai PID 1: nginx -g "daemon off;".'],
+    ['ok','Container "web" berjalan. Port host 8080 dipetakan ke container 80.'],
+    ['in','CONTAINER ID   IMAGE          STATUS         PORTS                  NAMES'],
+    ['ok','9f2b7c1a8e44   nginx:alpine   Up 0.4s        0.0.0.0:8080->80/tcp   web']
+  ];
+  let busy=false;
+  btn.addEventListener('click', async ()=>{
+    if(busy) return; busy=true; btn.disabled=true;
+    term.innerHTML = '<span class="in">'+HEAD+'</span>';
+    for(const st of steps){
+      await sleep(430);
+      term.innerHTML += '<span class="'+st[0]+'">'+st[1]+'</span>\n';
+      term.scrollTop = term.scrollHeight;
+    }
+    busy=false; btn.disabled=false;
+    $('#run-hint').textContent='satu perintah, 9 langkah di belakangnya';
+  });
+  reset.addEventListener('click', ()=>{
+    term.innerHTML='<span class="in">'+HEAD+'</span>';
+    $('#run-hint').textContent='7 langkah, satu perintah';
+  });
+})();
+
+/* ================= 03 docker build cache ================= */
+(function(){
+  const wrap=$('#build-steps'); if(!wrap) return;
+  const term=$('#build-term'), go=$('#build-go'), reset=$('#build-reset'), timeEl=$('#build-time');
+  const B=[
+    {ins:'FROM node:20-alpine',   v:['FROM node:20-alpine'],                               cost:2.5,  lbl:''},
+    {ins:'WORKDIR /app',          v:['WORKDIR /app'],                                      cost:0.1,  lbl:''},
+    {ins:'COPY package*.json ./', v:['COPY package*.json ./','COPY package-lock.json ./'], cost:0.4,  lbl:'manifest dependensi'},
+    {ins:'RUN npm ci --omit=dev', v:['RUN npm ci --omit=dev','RUN npm ci --omit=dev --ignore-scripts'], cost:38, lbl:'install dependensi'},
+    {ins:'COPY . .',              v:['COPY . .','COPY . . (kode baru)'],                    cost:0.6,  lbl:'kode aplikasi'},
+    {ins:'RUN npm run build',     v:['RUN npm run build','RUN npm run build --sourcemap'],  cost:19,   lbl:'build aplikasi'},
+    {ins:'USER node',             v:['USER node'],                                          cost:0.1,  lbl:''},
+    {ins:'EXPOSE 3000',           v:['EXPOSE 3000'],                                        cost:0.1,  lbl:''},
+    {ins:'CMD ["node","dist/server.js"]', v:['CMD ["node","dist/server.js"]'],              cost:0.1,  lbl:''}
+  ];
+  let ver=B.map(()=>0), prev=null, busy=false, state=B.map(()=>null);
+
+  function render(){
+    wrap.innerHTML='';
+    B.forEach((s,i)=>{
+      const row=document.createElement('div');
+      row.style.cssText='display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#FCFBF9';
+      const badge = state[i]==='cache' ? '<span class="tag g" style="padding:1px 8px">cached</span>'
+                  : state[i]==='run'   ? '<span class="tag y" style="padding:1px 8px">dijalankan</span>'
+                  : '';
+      row.innerHTML='<span class="mono" style="font-size:11px;color:#B4B2AC;width:16px">'+(i+1)+'</span>'+
+        '<span class="mono" style="font-size:12.5px;color:var(--ink);flex:1">'+s.v[ver[i]]+'</span>'+badge+
+        (s.v.length>1 ? '<button class="btn ghost sm" data-edit="'+i+'">ubah '+s.lbl+'</button>' : '');
+      wrap.appendChild(row);
+    });
+    $$('#build-steps [data-edit]').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const i=+b.dataset.edit; ver[i]=1-ver[i];
+        state[i]=null; render();
+        out('dim','(baris '+(i+1)+' diubah: '+B[i].v[ver[i]]+')');
+      });
+    });
+  }
+  function out(cls,txt){ term.innerHTML += '<span class="'+cls+'">'+txt+'</span>\n'; term.scrollTop=term.scrollHeight; }
+
+  render();
+  term.innerHTML='<span class="dim">Belum ada build. Tekan "docker build".</span>\n';
+
+  go.addEventListener('click', async ()=>{
+    if(busy) return; busy=true; go.disabled=true;
+    term.innerHTML='<span class="in">$ docker build -t toko-api:1.4 .</span>\n';
+    let broken=false, spent=0, saved=0, full=B.reduce((a,s)=>a+s.cost,0);
+    for(let i=0;i<B.length;i++){
+      const key=i+':'+ver[i];
+      const cached = !broken && prev!==null && prev.has(key);
+      if(!cached) broken=true;
+      await sleep(230);
+      out('dim','['+(i+1)+'/'+B.length+'] '+B[i].v[ver[i]]);
+      if(cached){ state[i]='cache'; saved+=B[i].cost; await sleep(90); out('ok','      ---> Using cache'); }
+      else { state[i]='run'; spent+=B[i].cost; await sleep(120); out('warn','      ---> Running ('+B[i].cost.toFixed(1)+'s)'); }
+      render();
+    }
+    prev = new Set(B.map((s,i)=>i+':'+ver[i]));
+    await sleep(200);
+    out('ok','Successfully built toko-api:1.4   ('+spent.toFixed(1)+'s; cache menghemat '+saved.toFixed(1)+'s dari '+full.toFixed(1)+'s)');
+    timeEl.textContent = spent<2 ? 'build '+spent.toFixed(1)+'s — hampir semuanya dari cache' : 'build '+spent.toFixed(1)+'s';
+    busy=false; go.disabled=false;
+  });
+
+  reset.addEventListener('click', ()=>{
+    ver=B.map(()=>0); prev=null; state=B.map(()=>null); render();
+    term.innerHTML='<span class="dim">Cache dihapus (setara docker builder prune).</span>\n';
+    timeEl.textContent='belum pernah di-build';
+  });
+})();
+
+/* ================= 04 lifecycle ================= */
+(function(){
+  const term=$('#lc-term'); if(!term) return;
+  const nodes={created:$('#lc-created'),running:$('#lc-running'),paused:$('#lc-paused'),exited:$('#lc-exited'),removed:$('#lc-removed')};
+  let st='none';
+  const allowed={
+    run:['none','removed'], start:['exited'], pause:['running'], unpause:['paused'],
+    stop:['running','paused'], rm:['exited','created','removed']
+  };
+  const msg={
+    run:['$ docker run -d --name api -p 3000:3000 toko-api:1.4','ok','9f2b7c1a8e44  -> container dibuat DAN dijalankan (status Running).'],
+    start:['$ docker start api','ok','Container lama dihidupkan lagi. Lapisan tulisnya masih utuh.'],
+    pause:['$ docker pause api','warn','Proses dibekukan dengan cgroup freezer. Memori tetap terpakai.'],
+    unpause:['$ docker unpause api','ok','Proses dilanjutkan dari titik terakhir.'],
+    stop:['$ docker stop api','warn','SIGTERM dikirim, menunggu 10 detik, lalu SIGKILL. Exit code 143.'],
+    rm:['$ docker rm api','err','Container dihapus. Lapisan tulisnya ikut hilang — kecuali data di volume.']
+  };
+  const ps={
+    none:['(kosong)', 'belum ada container'],
+    created:['9f2b7c1a8e44  toko-api:1.4  Created  api','ada, belum jalan'],
+    running:['9f2b7c1a8e44  toko-api:1.4  Up 2 minutes  0.0.0.0:3000->3000/tcp  api','hidup dan melayani'],
+    paused:['9f2b7c1a8e44  toko-api:1.4  Up 2 minutes (Paused)  api','proses dibekukan, memori masih terpakai'],
+    exited:['9f2b7c1a8e44  toko-api:1.4  Exited (143) 3 seconds ago  api','mati, tapi masih ada di disk'],
+    removed:['(kosong)','container sudah tidak ada']
+  };
+  function paint(){
+    Object.keys(nodes).forEach(k=>{
+      const on = (k===st) || (st==='running'&&k==='created');
+      nodes[k].classList.toggle('hl', k===st);
+      nodes[k].classList.toggle('ghost', k!==st);
+    });
+    $$('[data-lc]').forEach(b=>{
+      const a=b.dataset.lc;
+      b.disabled = !(allowed[a] && allowed[a].indexOf(st)>=0);
+    });
+    $('#lc-ps').innerHTML = ps[st][0]==='(kosong)'
+      ? '<span style="color:var(--muted)">(kosong) — '+ps[st][1]+'</span>'
+      : '<span>'+ps[st][0]+'</span><div class="small" style="margin-top:6px">'+ps[st][1]+'</div>';
+  }
+  $$('[data-lc]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const a=b.dataset.lc;
+      const line=msg[a];
+      term.innerHTML += '\n<span class="in">'+line[0]+'</span>\n<span class="'+line[1]+'">'+line[2]+'</span>\n';
+      term.scrollTop=term.scrollHeight;
+      st = (a==='run')?'running': a==='start'?'running': a==='pause'?'paused':
+           a==='unpause'?'running': a==='stop'?'exited':'removed';
+      paint();
+    });
+  });
+  paint();
+})();
+
+/* ================= 05 volume ================= */
+(function(){
+  const term=$('#vol-term'); if(!term) return;
+  const go=$('#vol-go'), nowEl=$('#vol-now');
+  let mode='none', busy=false;
+  function setMode(m){
+    mode=m;
+    nowEl.textContent='mode: '+(m==='none'?'tanpa volume (ketemu hilang)':'named volume (ketemu bertahan)');
+    $('#vol-mode').classList.toggle('ghost', m!=='none');
+    $('#vol-mode2').classList.toggle('ghost', m!=='volume');
+  }
+  $('#vol-mode').addEventListener('click', ()=>setMode('none'));
+  $('#vol-mode2').addEventListener('click', ()=>setMode('volume'));
+
+  const RUNB = mode==='none'
+    ? '$ docker run -d --name api toko-api:1.4'
+    : '$ docker run -d --name api -v uploads:/app/uploads toko-api:1.4';
+
+  go.addEventListener('click', async ()=>{
+    if(busy) return; busy=true; go.disabled=true;
+    term.innerHTML='';
+    const line = async (cls,t,ms)=>{
+      await sleep(ms||330);
+      term.innerHTML += '<span class="'+cls+'">'+t+'</span>\n';
+      term.scrollTop=term.scrollHeight;
+    };
+    await line('in','$ docker run -d --name api '+(mode==='none'?'toko-api:1.4':'-v uploads:/app/uploads toko-api:1.4'));
+    await line('dim','   container berjalan. Menulis file ke /app/uploads ...');
+    await line('in','$ docker exec api sh -c "echo foto.jpg > /app/uploads/data.txt"');
+    await line('ok','   tersimpan di dalam container.');
+    await line('in','$ docker rm -f api');
+    await line('dim','   container dihapus total, lapisan tulisnya dibuang.');
+    await line('in','$ docker run -d --name api '+(mode==='none'?'toko-api:1.4':'-v uploads:/app/uploads toko-api:1.4'));
+    await line('dim','   container BARU, dari image yang sama, lapisan tulis kosong.');
+    await line('in','$ docker exec api ls /app/uploads');
+    if(mode==='none'){
+      await line('err','   (kosong)  <- data.txt HILANG');
+      await line('warn','   Pelajaran: filesystem container bersifat sementara. Jangan simpan data di sini.');
+    } else {
+      await line('ok','   data.txt   <- masih ada, dari volume "uploads"');
+      await line('warn','   Pelajaran: container boleh diganti terus; volume tetap. Ini pola untuk database.');
+    }
+    busy=false; go.disabled=false;
+  });
+  setMode('none');
+})();
+})();
+</script>
+<script>
+(function(){
+'use strict';
+const $ = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.prototype.slice.call((r||document).querySelectorAll(s));
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+
+/* ================= 06 network modes ================= */
+(function(){
+  const box=$('#net-result'); if(!box) return;
+  const term=$('#net-term');
+  const M={
+    bridge:{ rows:[['Keluar ke internet','ya','g'],['Terhubung ke container lain via IP','ya','g'],['Terhubung lewat nama container','tidak','r'],['Bisa diakses dari host','hanya jika pakai -p','y']],
+      cmd:'$ docker run -d --name api nginx:alpine\n$ docker exec api ping -c1 8.8.8.8     -> reply  (NAT lewat host)\n$ docker exec api ping -c1 web         -> ping: bad address \'web\'  (tidak ada DNS)',
+      note:'Bridge default hanya memberi isolasi jaringan. Tidak ada resolusi nama antar container.' },
+    custom:{ rows:[['Keluar ke internet','ya','g'],['Terhubung ke container lain via IP','ya','g'],['Terhubung lewat nama container','ya','g'],['Bisa diakses dari host','hanya jika pakai -p','y']],
+      cmd:'$ docker network create toko-net\n$ docker run -d --network toko-net --name db postgres:16-alpine\n$ docker run -d --network toko-net --name api toko-api:1.4\n$ docker exec api ping -c1 db        -> reply  (DNS internal aktif)',
+      note:'Inilah yang dipakai Docker Compose dan yang harus kamu pakai untuk aplikasi multi-container.' },
+    host:{ rows:[['Keluar ke internet','ya','g'],['Terhubung ke container lain via IP','ya','g'],['Terhubung lewat nama container','tidak','r'],['Bisa diakses dari host','ya, langsung di port itu','g']],
+      cmd:'$ docker run -d --network host nginx\n$ curl localhost:80               -> jalan tanpa -p\n(setara: tidak ada isolasi jaringan sama sekali, -p diabaikan)',
+      note:'Isolasi jaringan hilang. Berguna untuk tooling yang butuh bind port asli (mis. VPN, Prometheus node exporter).' },
+    none:{ rows:[['Keluar ke internet','tidak','r'],['Terhubung ke container lain via IP','tidak','r'],['Terhubung lewat nama container','tidak','r'],['Bisa diakses dari host','tidak','r']],
+      cmd:'$ docker run --network none alpine ip addr\n1: lo: <LOOPBACK,UP> ...  (hanya loopback)',
+      note:'Dipakai untuk pekerjaan sepenuhnya offline: generate key, kompilasi, olah data sensitif.' }
+  };
+  function paint(k){
+    const m=M[k];
+    box.innerHTML = m.rows.map(r=>{
+      const c = r[2]==='g'?'g':r[2]==='r'?'r':'y';
+      return '<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)">'+
+        '<span style="font-size:13.5px">'+r[0]+'</span><span class="tag '+c+'">'+r[1]+'</span></div>';
+    }).join('') + '<p class="small" style="margin:12px 0 0">'+m.note+'</p>';
+    term.innerHTML = '<span class="in">'+m.cmd.split('\n').join('\n')+'</span>';
+    $$('#net-modes .btn').forEach(b=>{
+      const on = b.dataset.net===k;
+      b.classList.toggle('ghost', !on);
+      b.classList.toggle('btn', on);
+    });
+  }
+  $$('#net-modes .btn').forEach(b=> b.addEventListener('click', ()=>paint(b.dataset.net)));
+  paint('bridge');
+})();
+
+/* ================= 06b port mapping ================= */
+(function(){
+  const go=$('#port-go'); if(!go) return;
+  function apply(){
+    let h=parseInt($('#hp').value,10), c=parseInt($('#cp').value,10);
+    if(!(h>0&&h<65536)) h=8080;
+    if(!(c>0&&c<65536)) c=80;
+    $('#hp').value=h; $('#cp').value=c;
+    $('#port-url').textContent='localhost:'+h;
+    $('#port-proxy').textContent='0.0.0.0:'+h;
+    $('#port-ct').textContent='172.17.0.2:'+c;
+    let note='Permintaan ke <code>localhost:'+h+'</code> diteruskan oleh <code>docker-proxy</code> ke IP container di port '+c+'.';
+    if(c!==80 && c!==3000) note += ' Pastikan aplikasi di dalam container benar-benar listen di port '+c+' dan di alamat <code>0.0.0.0</code>, bukan <code>127.0.0.1</code>.';
+    if(h<1024) note += ' Port di bawah 1024 butuh hak akses root di host.';
+    $('#port-note').innerHTML=note;
+  }
+  go.addEventListener('click', apply);
+  $('#hp').addEventListener('keydown',e=>{ if(e.key==='Enter') apply(); });
+  $('#cp').addEventListener('keydown',e=>{ if(e.key==='Enter') apply(); });
+  apply();
+})();
+
+/* ================= 07 compose ================= */
+(function(){
+  const yamlEl=$('#comp-yaml'); if(!yamlEl) return;
+  const cards=$('#comp-cards'), term=$('#comp-term');
+  const ST={
+    '-a':{
+      yaml:`services:
+  api:
+    build: .
+    ports: ["3000:3000"]
+    environment:
+      DATABASE_URL: postgres://toko:rahasia@db:5432/toko
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: toko
+      POSTGRES_PASSWORD: rahasia
+      POSTGRES_DB: toko
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U toko"]
+      interval: 5s
+      retries: 5
+  redis:
+    image: redis:7-alpine
+volumes:
+  pgdata:`,
+      order:[
+        ['db','Creating container db ... image postgres:16-alpine'],
+        ['db','Waiting for db to be healthy (pg_isready) ...'],
+        ['db','db is healthy'],
+        ['redis','Creating container redis ... image redis:7-alpine'],
+        ['redis','redis started'],
+        ['api','Building image for api (build: .) ...'],
+        ['api','Creating container api ... port 3000 -> 3000'],
+        ['api','api started — connects to db:5432 and redis:6379']
+      ],
+      svc:[['db','postgres:16-alpine','5432','volume pgdata'],['redis','redis:7-alpine','6379','tanpa volume'],['api','build .','3000','butuh db + redis']]
+    },
+    '-b':{
+      yaml:`services:
+  nginx:
+    image: nginx:alpine
+    ports: ["80:80"]
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on: [api]
+  api:
+    build: .
+    expose: ["3000"]        # hanya internal, tidak di-publish
+    environment:
+      DATABASE_URL: postgres://toko:rahasia@db:5432/toko
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: toko
+      POSTGRES_PASSWORD: rahasia
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+volumes:
+  pgdata:`,
+      order:[
+        ['db','Creating container db ... image postgres:16-alpine'],
+        ['db','db started'],
+        ['api','Building image for api (build: .) ...'],
+        ['api','api started — hanya bisa diakses di dalam network'],
+        ['nginx','Creating container nginx ... port 80 -> 80'],
+        ['nginx','nginx started — proxy ke api:3000']
+      ],
+      svc:[['nginx','nginx:alpine','80','publik, reverse proxy'],['api','build .','3000 (internal)','hanya lewat nginx'],['db','postgres:16-alpine','5432','volume pgdata']]
+    }
+  };
+  let cur='-a';
+
+  function paintCards(state){
+    cards.innerHTML = ST[cur].svc.map(s=>{
+      const st = state && state[s[0]] ? state[s[0]] : 'stopped';
+      return '<div class="card tight"><div class="btnrow" style="justify-content:space-between">'+
+        '<span class="mono" style="font-size:12.5px;color:var(--ink)">'+s[0]+'</span>'+
+        '<span class="tag '+(st==='run'?'g':'n')+'" id="cst-'+s[0]+'">'+(st==='run'?'running':'stopped')+'</span></div>'+
+        '<div class="small" style="margin-top:6px">'+s[1]+'</div>'+
+        '<div class="small mono" style="font-size:11px">port '+s[2]+'</div>'+
+        '<div class="small" style="margin-top:4px">'+s[3]+'</div></div>';
+    }).join('');
+  }
+  function paintYaml(){ yamlEl.textContent = ST[cur].yaml; }
+  function select(k){
+    cur=k; paintYaml(); paintCards(null);
+    term.innerHTML='<span class="dim">Stack dipilih. Tekan "docker compose up -d".</span>';
+    $$('[data-comp]').forEach(b=> b.classList.toggle('ghost', b.dataset.comp!==k));
+  }
+  $$('[data-comp]').forEach(b=> b.addEventListener('click', ()=>select(b.dataset.comp)));
+
+  let busy=false;
+  $('#comp-go').addEventListener('click', async ()=>{
+    if(busy) return; busy=true;
+    paintCards({});
+    term.innerHTML='<span class="in">$ docker compose up -d</span>\n';
+    const done={};
+    for(const st of ST[cur].order){
+      await sleep(420);
+      term.innerHTML += '<span class="'+(st[1].indexOf('healthy')>=0?'ok':'dim')+'">  '+st[1]+'</span>\n';
+      term.scrollTop=term.scrollHeight;
+      if(!done[st[0]] && (st[1].indexOf('started')>=0 || st[1].indexOf('healthy')>=0)){
+        done[st[0]]=1;
+        const badge=$('#cst-'+st[0]);
+        if(badge){ badge.className='tag g'; badge.textContent='running'; }
+      }
+    }
+    await sleep(200);
+    term.innerHTML += '<span class="ok">Semua service berjalan. Satu network bridge dibuat otomatis: nama service = hostname.</span>\n';
+    busy=false;
+  });
+  $('#comp-down').addEventListener('click', async ()=>{
+    term.innerHTML='<span class="in">$ docker compose down</span>\n';
+    paintCards(null);
+    await sleep(300);
+    term.innerHTML += '<span class="warn">Container dihentikan dan dihapus. Volume "pgdata" TETAP ada (pakai -v untuk menghapusnya).</span>\n';
+  });
+  select('-a');
+})();
+
+/* ================= 09 arsitektur cluster ================= */
+(function(){
+  const det=$('#arch-detail'); if(!det) return;
+  const D={
+    api:{t:'kube-apiserver',b:'Satu-satunya pintu masuk ke cluster. Semua perintah (kubectl, controller, kubelet) lewat sini, lewat HTTPS + autentikasi. Ia memvalidasi manifest, menjalankan admission control, lalu menulis ke etcd. <br><br><strong>Kalau mati:</strong> cluster jadi lumpuh total — tidak ada yang bisa membaca atau mengubah state. <br><strong>Analoginya:</strong> resepsionis yang juga satu-satunya pemegang buku catatan.'},
+    etcd:{t:'etcd',b:'Database key-value terdistribusi yang menyimpan seluruh keadaan cluster: Deployment, Service, ConfigMap, bahkan status pod. Ini satu-satunya sumber kebenaran. <br><br><strong>Kalau mati:</strong> apiserver tidak bisa melayani apa pun. <br><strong>Wajib:</strong> backup rutin (snapshot). Kehilangan etcd = kehilangan cluster.'},
+    sched:{t:'kube-scheduler',b:'Menerima pod yang belum punya node, lalu memilih node terbaik: memeriksa resource requests, taint/toleration, affinity, dan penyebaran. Ia hanya menulis keputusan ke apiserver — tidak pernah menyalakan container. <br><br><strong>Gejala kalau node tidak cocok:</strong> pod berstatus <code>Pending</code> dengan event "0/2 nodes are available".'},
+    cm:{t:'kube-controller-manager',b:'Menjalankan puluhan control loop: Deployment controller, ReplicaSet controller, Job controller, Node controller, dan lainnya. Masing-masing membandingkan kondisi nyata dengan yang kamu inginkan lalu bertindak. <br><br>Inilah komponen yang membuat <strong>pod yang kamu hapus tumbuh kembali</strong>.'},
+    ccm:{t:'cloud-controller-manager',b:'Menjembatani Kubernetes dengan penyedia cloud: membuat LoadBalancer saat kamu memakai <code>type: LoadBalancer</code>, memasang/mencopot disk untuk PersistentVolume, dan mendeteksi node yang hilang. Pada cluster lokal (kind/minikube) komponen ini biasanya tidak ada atau digantikan emulasi.'},
+    kubelet:{t:'kubelet',b:'Agen yang berjalan di setiap node. Ia menonton apiserver untuk pod yang ditugaskan ke node-nya, lalu memerintahkan container runtime menyalakannya, dan melaporkan statusnya kembali. Ia juga yang menjalankan liveness/readiness probe. <br><br><strong>Kubelet tidak mengurus pod milik node lain.</strong>'},
+    proxy:{t:'kube-proxy',b:'Menerjemahkan objek Service menjadi aturan iptables atau IPVS pada setiap node, sehingga IP virtual Service benar-benar berfungsi dan trafik tersebar ke pod yang sehat. <br><br>Sejak versi baru, fungsi ini bisa digantikan CNI berbasis eBPF (Cilium).'},
+    runtime:{t:'container runtime',b:'containerd, CRI-O, atau Docker Engine (dulu). Inilah yang benar-benar mengunduh image dan menjalankan container. Kubernetes berbicara dengannya lewat antarmuka CRI, sehingga runtime bisa diganti tanpa mengubah manifestmu.'},
+    pod:{t:'pod',b:'Unit terkecil yang dijadwalkan: satu atau lebih container yang berbagi IP dan volume. Container di dalam satu pod selalu diletakkan di node yang sama. <br><br><strong>Penting:</strong> pod bersifat sementara. Kamu tidak mengelolanya langsung — Deployment/ReplicaSet yang melakukannya.'}
+  };
+  $$('[data-arch]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const d=D[b.dataset.arch];
+      $$('[data-arch]').forEach(x=>{ x.classList.remove('hl'); x.classList.add('ghost'); });
+      b.classList.remove('ghost'); b.classList.add('hl');
+      det.innerHTML='<strong style="color:var(--ink)">'+d.t+'</strong><p style="margin:8px 0 0">'+d.b+'</p>';
+    });
+  });
+})();
+
+/* ================= 11 service types ================= */
+(function(){
+  const dia=$('#svc-diagram'); if(!dia) return;
+  const node=(n,d,cls)=>'<div class="node '+(cls||'')+'"><div class="nm">'+n+'</div><div class="ds">'+d+'</div></div>';
+  const arrow='<span class="arrow">&rarr;</span>';
+  const S={
+    clusterip:{ dia: node('Pengguna luar','')+arrow+node('tidak bisa masuk','',"ghost")+'<div style="margin-top:12px"></div>'+node('Pod A','')+arrow+node('Service api','ClusterIP 10.96.124.18','hl')+arrow+node('Pod B','')+'<br>'+node('Pod C',''),
+      note:'<strong>ClusterIP</strong> (default). Hanya bisa diakses dari dalam cluster. Port tidak pernah terbuka ke luar. Ini yang dipakai untuk komunikasi antar-service dan ke database.',
+      yaml:'apiVersion: v1\nkind: Service\nmetadata: { name: api }\nspec:\n  type: ClusterIP\n  selector: { app: api }\n  ports:\n    - port: 80\n      targetPort: 3000\n\n# akses dari pod lain: http://api\n# uji lokal: kubectl port-forward svc/api 8080:80' },
+    nodeport:{ dia: node('Pengguna luar','')+arrow+node('NodeIP:30080','dibuka di SEMUA node','hl')+arrow+node('Service api','ClusterIP + NodePort')+arrow+node('Pod','bagi trafik'),
+      note:'<strong>NodePort</strong>. Service menjadi ClusterIP juga, lalu membuka port 30000&ndash;32767 di setiap node. Cocok untuk lab dan lingkungan internal. Kurang nyaman untuk produksi karena port bercampur dengan aplikasi lain.',
+      yaml:'apiVersion: v1\nkind: Service\nmetadata: { name: api }\nspec:\n  type: NodePort\n  selector: { app: api }\n  ports:\n    - port: 80\n      targetPort: 3000\n      nodePort: 30080\n\n# akses: http://<IP-node>:30080' },
+    lb:{ dia: node('Pengguna luar','')+arrow+node('LoadBalancer cloud','IP publik','hl')+arrow+node('Service api','type: LoadBalancer')+arrow+node('Pod','bagi trafik'),
+      note:'<strong>LoadBalancer</strong>. Cluster meminta penyedia cloud membuat load balancer sungguhan dengan IP publik. Setiap Service dapat LB sendiri — mahal kalau banyak, jadi biasanya hanya Ingress yang memakai tipe ini.',
+      yaml:'apiVersion: v1\nkind: Service\nmetadata: { name: api }\nspec:\n  type: LoadBalancer\n  selector: { app: api }\n  ports:\n    - port: 80\n      targetPort: 3000\n\n# satu IP publik untuk satu Service\n# di cluster lokal: status <pending> selamanya kecuali pakai MetalLB' },
+    ingress:{ dia: node('Pengguna luar','')+arrow+node('Ingress Controller','nginx / traefik','hl')+arrow+node('api.toko.id','Ingress rule')+'<br>'+node('/admin','Ingress rule')+arrow+node('svc/api','ClusterIP')+arrow+node('Pod',''),
+      note:'<strong>Ingress</strong>. Satu pintu HTTP untuk banyak Service, dengan routing berbasis domain dan path plus TLS. Ingress sendiri hanya konfigurasi — harus ada <em>ingress controller</em> yang menjalankannya.',
+      yaml:'apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: toko\n  annotations:\n    cert-manager.io/cluster-issuer: letsencrypt\nspec:\n  ingressClassName: nginx\n  tls:\n    - hosts: [toko.id]\n      secretName: toko-tls\n  rules:\n    - host: toko.id\n      http:\n        paths:\n          - path: /api\n            pathType: Prefix\n            backend:\n              service: { name: api, port: { number: 80 } }\n          - path: /\n            pathType: Prefix\n            backend:\n              service: { name: web, port: { number: 80 } }' }
+  };
+  function paint(k){
+    dia.innerHTML = '<div class="flow" style="gap:8px">'+S[k].dia+'</div>';
+    $('#svc-note').innerHTML = S[k].note;
+    $('#svc-yaml').textContent = S[k].yaml;
+    $$('#svc-modes .btn').forEach(b=>{
+      const on=b.dataset.svc===k;
+      b.classList.toggle('ghost', !on); b.classList.toggle('btn', on);
+    });
+  }
+  $$('#svc-modes .btn').forEach(b=> b.addEventListener('click', ()=>paint(b.dataset.svc)));
+  paint('clusterip');
+})();
+
+/* ================= 11b load balancing ================= */
+(function(){
+  const box=$('#lb-pods'); if(!box) return;
+  const term=$('#lb-term');
+  let pods=[];
+  function mk(i,alive){ return {name:'api-7c9d-'+['9fk2m','p4x7q','zt81b','mm20c'][i], hits:0, alive:alive!==false}; }
+  function reset(){ pods=[mk(0),mk(1),mk(2),mk(3)]; paint(); }
+  function paint(){
+    box.innerHTML = pods.map(p=>{
+      const cls = p.alive?'run':'bad';
+      return '<div class="podchip '+cls+'"><span class="pn">'+p.name+'</span>'+
+        '<span class="st">'+(p.alive?'running':'terminated')+'</span>'+
+        '<span class="st" style="color:var(--muted);font-weight:600">'+p.hits+' permintaan</span></div>';
+    }).join('');
+  }
+  let rr=0, busy=false;
+  async function send(n){
+    if(busy) return; busy=true;
+    term.innerHTML='';
+    for(let i=0;i<n;i++){
+      const alive = pods.filter(p=>p.alive);
+      if(!alive.length){ term.innerHTML+='<span class="err">Tidak ada endpoint sehat — Service mengembalikan 503.</span>\n'; break; }
+      let p = alive[rr % alive.length]; rr++;
+      p.hits++;
+      paint();
+      term.innerHTML += '<span class="dim">req '+(i+1)+' -> '+(p.name)+' (200 OK)</span>\n';
+      term.scrollTop=term.scrollHeight;
+      await sleep(180);
+    }
+    busy=false;
+  }
+  $('#lb-go').addEventListener('click', ()=>send(10));
+  $('#lb-kill').addEventListener('click', async ()=>{
+    const alive=pods.filter(p=>p.alive);
+    if(alive.length<=1){ term.innerHTML='<span class="warn">Kalau semua pod mati, tidak ada yang bisa menerima trafik. Di Kubernetes, ReplicaSet akan membuat pengganti.</span>\n'; return; }
+    const victim=alive[alive.length-1];
+    victim.alive=false; paint();
+    term.innerHTML='<span class="err">'+victim.name+' mati. Service mengeluarkannya dari daftar endpoint dalam hitungan detik.</span>\n';
+    await sleep(700);
+    victim.alive=true; victim.hits=0;
+    paint();
+    term.innerHTML+='<span class="ok">ReplicaSet membuat pengganti dengan nama baru. Service menambahkannya ke endpoint — trafik kembali normal tanpa kamu menyentuh apa pun.</span>\n';
+  });
+  reset();
+})();
+
+/* ================= 12 rolling update ================= */
+(function(){
+  const oldBox=$('#rs-old'), newBox=$('#rs-new'); if(!oldBox) return;
+  const term=$('#roll-term'), phase=$('#roll-phase');
+  const plan=[
+    ['create','Membuat pod v2 pertama (surge: total 4 pod sesaat).'],
+    ['delete','Pod v2 siap (readiness OK). Hentikan satu pod v1.'],
+    ['create','Membuat pod v2 kedua.'],
+    ['delete','Pod v2 siap. Hentikan pod v1 berikutnya.'],
+    ['create','Membuat pod v2 ketiga.'],
+    ['delete','Pod v2 siap. Hentikan pod v1 terakhir — rollout selesai.']
+  ];
+  let step=0, old=3, newc=0, busy=false;
+  const names=(p,n)=>Array.from({length:n},(_,i)=>'<div class="podchip run"><span class="pn">'+p+'-'+i+'</span><span class="st">Running</span></div>').join('');
+  function paint(){
+    oldBox.innerHTML = old>0 ? names('api-v1',old) : '<div class="small">tidak ada</div>';
+    newBox.innerHTML = newc>0 ? names('api-v2',newc) : '<div class="small">belum ada</div>';
+    phase.textContent = 'v1: '+old+' pod  ·  v2: '+newc+' pod  ·  total '+(old+newc);
+  }
+  function audit(t){ term.innerHTML += '<span class="dim">'+t+'</span>\n'; term.scrollTop=term.scrollHeight; }
+
+  async function next(){
+    if(busy) return;
+    if(step>=plan.length){ audit('Rollout selesai. Semua trafik sekarang ke v2.'); return; }
+    busy=true;
+    const a=plan[step][0];
+    await sleep(320);
+    if(a==='create'){ newc++; audit('ReplicaSet v2: scale up -> '+newc+' — '+plan[step][1]); }
+    else { old--; audit('ReplicaSet v1: scale down -> '+old+' — '+plan[step][1]); }
+    paint();
+    step++; busy=false;
+    if(step===plan.length){ audit('deployment "api" successfully rolled out'); phase.textContent='selesai — 3 pod v2, 0 pod v1'; }
+  }
+  $('#roll-step').addEventListener('click', next);
+  $('#roll-auto').addEventListener('click', async ()=>{
+    while(step<plan.length){ await next(); await sleep(360); }
+  });
+  $('#roll-reset').addEventListener('click', ()=>{
+    step=0; old=3; newc=0; paint();
+    term.innerHTML='<span class="dim">Kembali ke keadaan awal: 3 pod v1.</span>';
+  });
+  $('#roll-undo').addEventListener('click', ()=>{
+    step=plan.length; old=3; newc=0; paint();
+    term.innerHTML='<span class="in">$ kubectl rollout undo deploy/api</span>\n<span class="ok">deployment.apps/api rolled back — ReplicaSet v1 di-scale up lagi, v2 di-scale down.</span>\n';
+    phase.textContent='rollback — 3 pod v1';
+  });
+  paint();
+})();
+})();
+</script>
+<script>
+(function(){
+'use strict';
+const $ = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.prototype.slice.call((r||document).querySelectorAll(s));
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+
+/* ================= 13 kubectl playground ================= */
+(function(){
+  const term=$('#kube-term'); if(!term) return;
+  const input=$('#kube-in'), nodesBox=$('#kube-nodes'), statusEl=$('#kube-status');
+  const IMG1='ghcr.io/toko/api:1.4', IMG2='ghcr.io/toko/api:2.0';
+  const rnd=()=>Math.random().toString(36).slice(2,7);
+  const mkPod=(img)=>({
+    name:'api-'+rnd()+'-'+rnd(), image:img||K.image, ready:false, status:'Pending',
+    restarts:0, age:'0s', node:''
+  });
+  let K, chain=Promise.resolve();
+
+  function init(){
+    K={ image:IMG1, replicas:3, pods:[], events:[], nodeBroken:false, t:0,
+        nodes:[ {name:'node-1',ip:'10.0.1.11',ready:true}, {name:'node-2',ip:'10.0.1.12',ready:true} ] };
+    for(let i=0;i<3;i++){
+      const p=mkPod(IMG1);
+      p.status='Running'; p.ready=true; p.age=(3+i)+'d';
+      p.node = i%2===0 ? 'node-1' : 'node-2';
+      K.pods.push(p);
+    }
+    ev('Normal','Scheduled','api','Successfully assigned 3 pods to nodes');
+    ev('Normal','Pulled','api','image '+IMG1+' already present on machine');
+  }
+  function ev(type,reason,obj,msg){ K.t++; K.events.push({t:K.t,type,reason,obj,msg}); if(K.events.length>40) K.events.shift(); }
+
+  function out(html,cls){
+    const div=document.createElement('div');
+    div.className='fade'; if(cls) div.style.color=cls;
+    div.innerHTML=html;
+    term.appendChild(div);
+    term.scrollTop=term.scrollHeight;
+  }
+  function outText(txt,cls){
+    const d=document.createElement('div'); if(cls) d.className=cls;
+    d.innerHTML=txt; term.appendChild(d); term.scrollTop=term.scrollHeight;
+  }
+  function echo(cmd){ out('<span class="in">~/tokopark $ '+cmd+'</span>'); }
+
+  function render(){
+    nodesBox.innerHTML = K.nodes.map(n=>{
+      const ready = n.ready;
+      const pods = K.pods.filter(p=>p.node===n.name);
+      return '<div class="plane"><div class="pl-t" style="display:flex;justify-content:space-between">'+
+        '<span>'+n.name+' · 4 vCPU · 8Gi</span>'+
+        '<span class="tag '+(ready?'g':'r')+'">'+(ready?'Ready':'NotReady')+'</span></div>'+
+        '<div style="display:flex;flex-wrap:wrap;gap:8px">'+
+        (pods.length?pods.map(p=>{
+          const cls = p.status==='Running' ? 'run' : p.status==='Pending' ? 'pend' : 'bad';
+          return '<div class="podchip '+cls+' pop"><span class="pn">'+p.name+'</span>'+
+            '<span class="st">'+p.status+'</span>'+
+            '<span class="st" style="color:var(--muted);font-weight:600">'+p.image.split(':').pop()+'</span></div>';
+        }).join(''):'<span class="small">tidak ada pod</span>')+
+        '</div></div>';
+    }).join('');
+    const ready=K.pods.filter(p=>p.status==='Running').length;
+    statusEl.textContent = ready+'/'+K.replicas+' pod siap'+(K.nodeBroken?' · node-2 NotReady':'');
+  }
+
+  function freeNode(){
+    const ok = K.nodes.filter(n=>n.ready);
+    if(!ok.length) return '';
+    return ok[K.pods.length % ok.length].name;
+  }
+
+  async function reconcile(quiet){
+    while(K.pods.length > K.replicas){
+      const p=K.pods.pop();
+      ev('Normal','Killing','pod/'+p.name,'Stopping container api');
+      if(!quiet) outText('<span class="dim">pod "'+p.name+'" dihapus (scale down)</span>');
+    }
+    while(K.pods.length < K.replicas){
+      await sleep(420);
+      const p=mkPod(K.image);
+      p.node=freeNode();
+      if(!p.node){ await sleep(600); }
+      p.status='Running'; p.ready=true; p.age='2s';
+      K.pods.push(p);
+      ev('Normal','Created','pod/'+p.name,'ReplicaSet api-'+K.image.split(':').pop()+' created pod');
+      if(!quiet) outText('<span class="ok">pod "'+p.name+'" dibuat oleh ReplicaSet di '+(p.node||'-')+'</span>');
+      render();
+    }
+    render();
+  }
+
+  function table(head, rows){
+    if(!rows.length){ outText('<span class="dim">No resources found in default namespace.</span>'); return; }
+    const w=head.map((h,i)=>Math.max(h.length, ...rows.map(r=>String(r[i]).length)));
+    const line=r=>r.map((c,i)=>String(c).padEnd(w[i])).join('   ');
+    outText('<span class="dim">'+line(head)+'</span>');
+    rows.forEach(r=>outText(line(r)));
+  }
+
+  function handle(cmd){
+    const raw=cmd.trim(); if(!raw) return;
+    echo(raw);
+    const t=raw.split(/\s+/);
+    if(t[0]==='clear'){ term.innerHTML=''; return; }
+    if(raw==='help' || raw==='kubectl help'){
+      outText('<span class="k">Perintah yang bisa dipakai di simulator ini:</span>');
+      ['kubectl get nodes','kubectl get pods','kubectl get deploy','kubectl get svc','kubectl get events',
+       'kubectl describe pod <nama>','kubectl logs <nama>','kubectl top pods',
+       'kubectl scale deploy api --replicas=5','kubectl set image deploy/api api=ghcr.io/toko/api:2.0',
+       'kubectl rollout status deploy/api','kubectl rollout undo deploy/api',
+       'kubectl delete pod <nama>','kubectl apply -f app.yaml','clear'].forEach(c=>outText('<span class="dim">  '+c+'</span>'));
+      return;
+    }
+    if(t[0]!=='kubectl'){
+      outText('<span class="err">'+t[0]+': command not found (ini simulator — ketik help)</span>');
+      return;
+    }
+    const r=t.slice(1);
+    const res=(r[1]||'').replace(/s$/,'');
+
+    if(r[0]==='get'){
+      if(res==='node'){
+        table(['NAME','STATUS','ROLES','AGE','VERSION'],
+          K.nodes.map(n=>[n.name, n.ready?'Ready':'NotReady','worker','6d','v1.30.2']));
+        return;
+      }
+      if(res==='pod'){
+        table(['NAME','READY','STATUS','RESTARTS','AGE','NODE'],
+          K.pods.map(p=>[p.name,(p.ready?'1/1':'0/1'),p.status,p.restarts+' ('+p.age+' ago)',p.age,p.node||'<none>']));
+        return;
+      }
+      if(res==='deploy'||res==='deployment'){
+        const ready=K.pods.filter(p=>p.status==='Running').length;
+        table(['NAME','READY','UP-TO-DATE','AVAILABLE','IMAGE'],
+          [['api',ready+'/'+K.replicas,K.replicas,ready,K.image]]);
+        return;
+      }
+      if(res==='svc'||res==='service'){
+        table(['NAME','TYPE','CLUSTER-IP','EXTERNAL-IP','PORT(S)','AGE'],
+          [['api','ClusterIP','10.96.124.18','<none>','80/TCP','6d']]);
+        return;
+      }
+      if(res==='event'){
+        if(!K.events.length){ outText('<span class="dim">No events.</span>'); return; }
+        table(['TYPE','REASON','OBJECT','MESSAGE'], K.events.slice(-10).map(e=>[e.type,e.reason,e.obj,e.msg]));
+        return;
+      }
+      outText('<span class="warn">Simulator ini mendukung: nodes, pods, deploy, svc, events.</span>');
+      return;
+    }
+
+    if(r[0]==='describe'){
+      const name=r[2]||'';
+      if(res!=='pod'){ outText('<span class="warn">Coba: kubectl describe pod <nama></span>'); return; }
+      const p=K.pods.find(x=>x.name===name) || K.pods.find(x=>name && x.name.indexOf(name)===0);
+      if(!p){ outText('<span class="err">Error from server (NotFound): pods "'+name+'" not found</span>'); return; }
+      outText('Name:         '+p.name);
+      outText('Node:         '+(p.node||'<none>')+'/10.0.1.11');
+      outText('Status:       '+p.status);
+      outText('Image:        '+p.image);
+      outText('Restarts:     '+p.restarts);
+      outText('Labels:       app=api  pod-template-hash='+p.name.split('-')[1]);
+      outText('<span class="k">Events:</span>');
+      outText('<span class="dim">  Type    Reason     Age   Message</span>');
+      outText('<span class="dim">  Normal  Scheduled  4m    Successfully assigned default/'+p.name+' to '+(p.node||'node-1')+'</span>');
+      outText('<span class="dim">  Normal  Pulled     4m    Container image "'+p.image+'" already present on machine</span>');
+      outText('<span class="dim">  Normal  Created    4m    Created container api</span>');
+      outText('<span class="dim">  Normal  Started    4m    Started container api</span>');
+      return;
+    }
+
+    if(r[0]==='logs'){
+      const name=r[1]||'';
+      const p=K.pods.find(x=>x.name===name) || K.pods.find(x=>name && x.name.indexOf(name)===0);
+      if(!p){ outText('<span class="err">Error from server (NotFound): pods "'+name+'" not found</span>'); return; }
+      ['listening on :3000','connected to postgres at db:5432','GET /health 200 3ms','GET /products 200 41ms','GET /products/22 200 12ms']
+        .forEach(l=>outText('<span class="dim">'+l+'</span>'));
+      return;
+    }
+
+    if(r[0]==='top'){
+      table(['NAME','CPU(cores)','MEMORY(bytes)'],
+        K.pods.map((p,i)=>[p.name,(40+i*17)+'m',(96+i*21)+'Mi']));
+      return;
+    }
+
+    if(r[0]==='scale'){
+      const n=t.find(x=>x.indexOf('--replicas=')===0);
+      const v=n?parseInt(n.split('=')[1],10):NaN;
+      if(!(v>=0)){ outText('<span class="warn">Contoh: kubectl scale deploy api --replicas=5</span>'); return; }
+      K.replicas=v;
+      outText('<span class="ok">deployment.apps/api scaled</span>');
+      ev('Normal','ScalingReplicaSet','deployment/api','Scaled up replica set api to '+v);
+      return reconcile();
+    }
+
+    if(r[0]==='set' && r[1]==='image'){
+      const arg=(r[3]||r[2]||'').split('=').pop();
+      if(!arg || arg.indexOf(':')<0){ outText('<span class="warn">Contoh: kubectl set image deploy/api api=ghcr.io/toko/api:2.0</span>'); return; }
+      K.image=arg;
+      outText('<span class="ok">deployment.apps/api image updated to '+arg+'</span>');
+      ev('Normal','Pulled','deployment/api','Rolling update to image '+arg);
+      return (async()=>{
+        outText('<span class="dim">rolling update: pod diganti satu per satu (maxSurge 1, maxUnavailable 0)...</span>');
+        for(let i=0;i<K.replicas;i++){
+          await sleep(520);
+          const idx=K.pods.findIndex(p=>p.image!==arg);
+          if(idx<0) break;
+          const old=K.pods.splice(idx,1)[0];
+          const p=mkPod(arg); p.node=old.node||freeNode(); p.status='Running'; p.ready=true; p.age='1s';
+          K.pods.push(p);
+          outText('<span class="dim">  '+old.name+' (lama) -> '+p.name+' ('+arg.split(':').pop()+')</span>');
+          render();
+        }
+        outText('<span class="ok">deployment "api" successfully rolled out</span>');
+        render();
+      })();
+    }
+
+    if(r[0]==='rollout'){
+      if(r[1]==='status'){ outText('<span class="ok">deployment "api" successfully rolled out</span>'); }
+      else if(r[1]==='undo'){
+        K.image=IMG1;
+        outText('<span class="ok">deployment.apps/api rolled back to '+IMG1+'</span>');
+        return (async()=>{ await sleep(300); K.pods.forEach(p=>p.image=IMG1); render();
+          outText('<span class="dim">semua pod kembali memakai '+IMG1+'</span>'); })();
+      }
+      else if(r[1]==='history'){
+        table(['REVISION','IMAGE','CHANGE-CAUSE'],[[1,IMG1,'initial deploy'],[2,IMG2,'kubectl set image'],
+          [3,K.image,'current']]);
+      }
+      else outText('<span class="warn">Coba: kubectl rollout status|undo|history deploy/api</span>');
+      return;
+    }
+
+    if(r[0]==='delete'){
+      if(res!=='pod'){ outText('<span class="warn">Simulator ini hanya bisa: kubectl delete pod <nama></span>'); return; }
+      const name=r[2]||'';
+      const idx=K.pods.findIndex(x=>x.name===name) || K.pods.findIndex(x=>name && x.name.indexOf(name)===0);
+      if(idx<0 || !name){ outText('<span class="err">Error from server (NotFound): pods "'+name+'" not found</span>'); return; }
+      const p=K.pods.splice(idx,1)[0];
+      outText('<span class="warn">pod "'+p.name+'" deleted</span>');
+      ev('Normal','Killing','pod/'+p.name,'Stopping container api');
+      render();
+      return (async()=>{
+        outText('<span class="dim">menunggu controller bereaksi...</span>');
+        await sleep(700);
+        await reconcile();
+        outText('<span class="ok">'+K.pods.length+'/'+K.replicas+' pod siap. Nama pod berubah — Deployment yang membuat pengganti.</span>');
+      })();
+    }
+
+    if(r[0]==='apply'){
+      outText('<span class="ok">deployment.apps/api configured</span>');
+      outText('<span class="ok">service/api unchanged</span>');
+      return;
+    }
+
+    outText('<span class="warn">Perintah belum didukung simulator. Ketik help.</span>');
+  }
+
+  function submit(cmd){
+    chain = chain.then(()=>Promise.resolve(handle(cmd))).catch(e=>{
+      outText('<span class="err">simulator error: '+e.message+'</span>');
+    });
+    return chain;
+  }
+
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter'){ const v=input.value; input.value=''; if(v.trim()) submit(v); } });
+
+  const chips=['help','kubectl get pods','kubectl get nodes','kubectl describe pod {pod}','kubectl logs {pod}',
+    'kubectl scale deploy api --replicas=5','kubectl set image deploy/api api=ghcr.io/toko/api:2.0',
+    'kubectl rollout undo deploy/api','kubectl get events','kubectl top pods','kubectl apply -f app.yaml','clear'];
+  const chipBox=$('#kube-chips');
+  function paintChips(){
+    chipBox.innerHTML = chips.map(c=>'<button class="chip">'+c+'</button>').join('');
+    $$('#kube-chips .chip').forEach((b,i)=> b.addEventListener('click', ()=>{
+      let c=chips[i];
+      if(c.indexOf('{pod}')>=0) c=c.replace('{pod}', K.pods.length?K.pods[0].name:'api-xxxxx-yyyyy');
+      submit(c);
+    }));
+  }
+
+  $('#kq-kill').addEventListener('click', ()=>{
+    const p=K.pods[Math.floor(Math.random()*K.pods.length)];
+    if(!p) return;
+    submit('kubectl delete pod '+p.name);
+  });
+  $('#kq-scale').addEventListener('click', ()=>submit('kubectl scale deploy api --replicas=5'));
+  $('#kq-v2').addEventListener('click', ()=>submit('kubectl set image deploy/api api='+IMG2));
+  $('#kq-drain').addEventListener('click', ()=>{
+    K.nodeBroken=true;
+    const n=K.nodes[1]; if(n.ready) n.ready=false;
+    echo('(node-2 mati)');
+    outText('<span class="err">node-2 berubah menjadi NotReady. Pod di node ini akan diusir dan dijadwalkan ulang.</span>');
+    ev('Warning','NodeNotReady','node/node-2','Node node-2 status is now: NodeNotReady');
+    const gone=K.pods.filter(p=>p.node==='node-2');
+    K.pods=K.pods.filter(p=>p.node!=='node-2');
+    gone.forEach(p=>ev('Normal','Deleted','pod/'+p.name,'Evicted from node-2'));
+    render();
+    chain=chain.then(async()=>{
+      await sleep(900);
+      await reconcile();
+      outText('<span class="ok">Semua pod dijadwalkan ulang ke node yang masih sehat. Kapasitas tersisa: 1 node.</span>');
+    });
+  });
+
+  init(); paintChips(); render();
+  outText('<span class="dim">cluster "tokopark" siap. 2 node, 1 deployment (api), 3 pod.</span>');
+  outText('<span class="dim">Ketik help atau klik chip di bawah.</span>');
+})();
+
+/* ================= 17 quiz ================= */
+(function(){
+  const box=$('#quiz'); if(!box) return;
+  const Q=[
+    { q:'Apa perbedaan paling tepat antara image dan container?',
+      o:['Image adalah container yang sudah dimatikan','Image adalah template read-only; container adalah image yang sedang berjalan dengan lapisan tulis','Container lebih besar dari image','Keduanya sama, hanya beda nama perintah'],
+      a:1, e:'Image = paket read-only berlapis. Container = image + lapisan tulis + proses + konfigurasi runtime.' },
+    { q:'Kenapa <code>COPY package*.json ./</code> diletakkan sebelum <code>COPY . .</code> pada Dockerfile Node.js?',
+      o:['Agar container lebih cepat start','Agar layer instalasi dependensi tetap ter-cache saat kode berubah','Karena Docker mewajibkan urutan itu','Agar ukuran image lebih kecil'],
+      a:1, e:'Cache dihitung dari atas. Selama package*.json tidak berubah, layer RUN npm ci tidak dijalankan ulang meski kode berubah.' },
+    { q:'Container dihentikan dengan <code>docker stop</code>. Apa yang terjadi pada data yang ditulis ke filesystem container?',
+      o:['Langsung hilang','Masih ada di container yang berhenti, dan hilang saat container dihapus','Otomatis pindah ke volume','Tersimpan di image'],
+      a:1, e:'docker stop hanya mematikan proses. Data di lapisan tulis bertahan sampai container di-rm.' },
+    { q:'Dua container perlu saling menghubungi memakai nama (bukan IP). Apa yang dibutuhkan?',
+      o:['Port mapping','Network bridge buatan sendiri, atau Compose yang membuatnya otomatis','Mode host','Docker Swarm'],
+      a:1, e:'Bridge default tidak punya DNS internal. Network buatan sendiri (atau network Compose) memberi resolusi nama.' },
+    { q:'Apa fungsi utama kube-apiserver?',
+      o:['Menjalankan container di node','Menyimpan state cluster','Satu-satunya pintu masuk semua permintaan ke cluster','Memilih node untuk pod'],
+      a:2, e:'Semua pihak — kubectl, controller, kubelet — berbicara ke apiserver. Ia yang memvalidasi lalu meneruskan ke etcd.' },
+    { q:'Kamu menghapus satu pod milik Deployment dengan 3 replika. Apa yang terjadi?',
+      o:['Aplikasi kehilangan 1/3 kapasitas selamanya','ReplicaSet membuat pod baru sampai jumlahnya kembali 3','Deployment ikut terhapus','Service berhenti'],
+      a:1, e:'ReplicaSet adalah control loop yang menjaga jumlah replika. Pod baru akan muncul dengan nama berbeda.' },
+    { q:'Status pod <code>Pending</code> dengan event "0/2 nodes are available: insufficient memory". Penyebabnya?',
+      o:['Image gagal diunduh','Aplikasi crash saat start','Tidak ada node yang punya cukup resource untuk requests pod tersebut','Service selector salah'],
+      a:2, e:'Scheduler menolak menempatkan pod karena requests melebihi kapasitas node. Perbesar node atau kecilkan requests.' },
+    { q:'Kenapa Service dibutuhkan padahal pod sudah punya IP?',
+      o:['Karena IP pod tidak bisa diakses dari pod lain','Karena pod sering diganti sehingga IP-nya berubah; Service memberi alamat dan nama yang stabil','Karena Service mempercepat jaringan','Karena Kubernetes melarang akses langsung ke IP pod'],
+      a:1, e:'Pod bersifat sementara. Service menyediakan VIP + DNS stabil dan memilih pod lewat selector.' },
+    { q:'<code>kubectl get endpoints api</code> mengembalikan hasil kosong. Penyebab paling mungkin?',
+      o:['Pod belum siap semua','Selector Service tidak cocok dengan label pod','Service bertipe ClusterIP','Port salah'],
+      a:1, e:'Endpoints dibentuk dari pod yang labelnya cocok dengan selector. Tidak cocok = kosong = 503. Penyebab kedua: readinessProbe gagal.' },
+    { q:'Apa perbedaan <code>livenessProbe</code> dan <code>readinessProbe</code>?',
+      o:['Keduanya sama','Liveness gagal = container di-restart; readiness gagal = pod dikeluarkan dari daftar endpoint','Readiness gagal = pod dihapus; liveness gagal = pod di-restart','Liveness untuk database, readiness untuk aplikasi'],
+      a:1, e:'Readiness menentukan boleh tidaknya menerima trafik. Liveness menyembuhkan aplikasi yang macet dengan cara restart container.' },
+    { q:'Kamu ingin menjalankan job migrasi database yang harus selesai lalu berhenti. Objek apa?',
+      o:['Deployment','StatefulSet','Job','DaemonSet'],
+      a:2, e:'Job menjalankan pod sampai berhasil lalu berhenti. Kalau perlu terjadwal, pakai CronJob.' },
+    { q:'Rollout versi baru berhenti karena pod baru tidak pernah lolos readinessProbe. Kondisi cluster saat ini?',
+      o:['Pod lama sudah dihapus semua, layanan mati total','Pod lama tetap melayani; kamu bisa <code>kubectl rollout undo</code>','Kubernetes otomatis menghapus Deployment','Traffic dialihkan ke pod yang belum siap'],
+      a:1, e:'Dengan maxUnavailable 0, rollout tidak menghilangkan kapasitas. Rollout berhenti sendiri (ProgressDeadlineExceeded) dan bisa di-undo.' }
+  ];
+  let score=0, answered=0;
+  function paint(){
+    score=0; answered=0;
+    box.innerHTML = Q.map((q,qi)=>
+      '<div class="q"><div class="qh"><span class="idx">'+(qi<9?'0':'')+(qi+1)+'</span><span>'+q.q+'</span></div>'+
+      q.o.map((o,oi)=>'<button class="opt" data-q="'+qi+'" data-o="'+oi+'">'+o+'</button>').join('')+
+      '<div class="exp" id="exp-'+qi+'"><strong>Kenapa:</strong> '+q.e+'</div></div>'
+    ).join('');
+    $('#quiz-score').textContent='0 / '+Q.length+' benar';
+    $('#quiz-note').textContent='Pilih satu opsi pada tiap pertanyaan.';
+    $$('#quiz .opt').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const qi=+b.dataset.q, oi=+b.dataset.o;
+        const wrap=b.parentElement;
+        if(wrap.dataset.done==='1') return;
+        wrap.dataset.done='1';
+        answered++;
+        const correct=Q[qi].a;
+        $$('.opt',wrap).forEach((x,i)=>{
+          if(i===correct) x.classList.add('right');
+          else if(i===oi) x.classList.add('wrong');
+        });
+        if(oi===correct) score++;
+        $('#exp-'+qi).classList.add('show');
+        $('#quiz-score').textContent=score+' / '+Q.length+' benar';
+        const pct=Math.round(score/answered*100);
+        $('#quiz-note').textContent = answered<Q.length
+          ? answered+' dari '+Q.length+' terjawab · akurasi sejauh ini '+pct+'%'
+          : (score>=9 ? 'Bagus — kamu sudah paham intinya. Lanjut ke lab bagian 18.' : 'Baca ulang bagian yang salah, lalu ulangi kuis.');
+      });
+    });
+  }
+  $('#quiz-reset').addEventListener('click', paint);
+  paint();
+})();
+})();
+</script>
+<script>
+(function(){
+'use strict';
+const $ = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.prototype.slice.call((r||document).querySelectorAll(s));
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+
+/* ---------- 01: race VM vs container ---------- */
+(function(){
+  const go=$('#race-go'); if(!go) return;
+  const f1=$('#race-f1'), f2=$('#race-f2'), t1=$('#race-t1'), t2=$('#race-t2');
+  const DUR_VM=3400, DUR_CT=400;
+  let busy=false;
+  go.addEventListener('click', ()=>{
+    if(busy) return; busy=true; go.disabled=true;
+    f1.style.transition='none'; f2.style.transition='none';
+    f1.style.width='0%'; f2.style.width='0%';
+    t1.textContent='0.0 s'; t2.textContent='0.0 s';
+    $('#race-why').textContent='';
+    const t0=performance.now();
+    requestAnimationFrame(()=>{
+      f1.style.transition='width '+DUR_VM+'ms linear';
+      f2.style.transition='width '+DUR_CT+'ms linear';
+      f1.style.width='100%'; f2.style.width='100%';
+    });
+    (function tick(){
+      const el=performance.now()-t0;
+      const a=Math.min(el,DUR_VM), b=Math.min(el,DUR_CT);
+      t1.textContent=(a/1000).toFixed(1)+' s'+(a>=DUR_VM?'  siap':'');
+      t2.textContent=(b/1000).toFixed(1)+' s'+(b>=DUR_CT?'  siap':'');
+      if(el<DUR_VM) requestAnimationFrame(tick);
+      else {
+        $('#race-note').textContent='selesai — '+((DUR_VM-DUR_CT)/1000).toFixed(1)+' detik selisihnya';
+        $('#race-why').innerHTML='Container tidak membooting apa pun: kernel sudah berjalan, ia hanya membuat namespace lalu menjalankan proses. '+
+          'Selisih inilah alasan container cocok untuk auto-scaling yang reaktif &mdash; pod baru bisa melayani dalam hitungan detik.';
+        busy=false; go.disabled=false;
+      }
+    })();
+  });
+})();
+
+/* ---------- 03: layer cake rise-in ---------- */
+(function(){
+  const stack=$('#stack'); if(!stack) return;
+  const layers=$$('.layer', stack);
+  let done=false;
+  const obs=new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting || done) return;
+      done=true;
+      layers.forEach((l,i)=>{
+        l.classList.add('rise');
+        setTimeout(()=>l.classList.add('in'), i*110);
+      });
+      obs.disconnect();
+    });
+  },{threshold:.25});
+  obs.observe(stack);
+})();
+
+/* ---------- generic: pulse token through a flow ---------- */
+/* ---------- generic: a pulse travelling through a flow ---------- */
+function pulseFor(box){
+  let p=box.querySelector('.pulse');
+  if(!p){
+    p=document.createElement('div');
+    p.className='pulse';
+    p.innerHTML='<div class="pulse-ring"></div>';
+    box.appendChild(p);
+  }
+  return p;
+}
+function centre(box, node){
+  const b=box.getBoundingClientRect(), r=node.getBoundingClientRect();
+  return {x:r.left-b.left+r.width/2-8, y:r.top-b.top+r.height/2-8};
+}
+async function travel(box, pulse, nodes, step, hold){
+  for(let i=0;i<nodes.length;i++){
+    const n=nodes[i];
+    const c=centre(box,n);
+    pulse.classList.add('on');
+    pulse.style.setProperty('transform','translate('+c.x+'px,'+c.y+'px)');
+    nodes.forEach(x=>x.classList.remove('stage-hl'));
+    n.classList.add('stage-hl');
+    if(step) await step(i,n);
+    await sleep(hold||620);
+  }
+  await sleep(220);
+  pulse.classList.remove('on');
+  nodes.forEach(x=>x.classList.remove('stage-hl'));
+}
+
+/* ---------- 09: urutan kubectl apply ---------- */
+(function(){
+  const btn=$('#k9-go'); if(!btn) return;
+  const box=$('#k9flow'); if(!box) return;
+  box.style.position='relative';
+  const nodes=$$('.node', box);
+  const pulse=pulseFor(box);
+  const note=$('#k9-note');
+  const labels=[
+    '1. kubectl mengirim manifest ke apiserver',
+    '2. apiserver memvalidasi lalu menyimpan ke etcd',
+    '3. controller melihat: butuh 3 pod, baru ada 0',
+    '4. scheduler memilih node untuk tiap pod',
+    '5. kubelet di node itu menyalakan container',
+    '6. pod jalan, status dilaporkan balik ke apiserver'
+  ];
+  let busy=false;
+  btn.addEventListener('click', async ()=>{
+    if(busy) return; busy=true; btn.disabled=true;
+    await travel(box, pulse, nodes, async (i)=>{ note.textContent=labels[i]||''; }, 780);
+    note.textContent='selesai — kamu hanya menulis YAML; enam komponen bekerja sendiri';
+    busy=false; btn.disabled=false;
+  });
+})();
+
+/* ---------- 11: perjalanan satu request ---------- */
+(function(){
+  const btn=$('#jr-go'); if(!btn) return;
+  const box=$('#jr-box'), flow=$('#jr-flow'), pulse=$('#jr-token'), term=$('#jr-term'), note=$('#jr-note');
+  if(!box) return;
+  const nodes=$$('[data-stage]', flow);
+  const podName=$('#jr-pod .nm'), podSub=$('#jr-pod .ds');
+  const names=['api-7c9d-9fk2m','api-7c9d-p4x7q','api-7c9d-zt81b'];
+  let n=0, busy=false;
+  btn.addEventListener('click', async ()=>{
+    if(busy) return; busy=true; btn.disabled=true;
+    const name=names[n % names.length]; n++;
+    podName.textContent='Pod '+name;
+    podSub.textContent='10.244.'+(n%3+1)+'.'+(20+n)+':3000';
+    term.innerHTML='';
+    const log=(cls,t)=>{ term.innerHTML+='<span class="'+cls+'">'+t+'</span>\n'; term.scrollTop=term.scrollHeight; };
+    await travel(box, pulse, nodes, async (i)=>{
+      if(i===0) log('dim','request dikirim: GET https://toko.id/api/products');
+      if(i===1) log('dim','ingress: host "toko.id" cocok, path /api -> service api:80');
+      if(i===2) log('dim','service api: pilih 1 dari 3 endpoint sehat (round-robin) -> '+name);
+      if(i===3) log('ok','pod '+name+': GET /products 200 OK dalam 38ms');
+    }, 700);
+    log('ok','response kembali ke browser melewati jalur yang sama (terbalik).');
+    note.textContent='pod yang dipilih berganti tiap klik — nama Service tetap sama';
+    busy=false; btn.disabled=false;
+  });
+})();
+})();
+</script>
+</body>
+</html>
