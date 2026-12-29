@@ -404,6 +404,13 @@ html[data-theme="dark"] .to-top:hover{background:#262624}
 @media (prefers-reduced-motion:reduce){.to-top{transition:none}}
 @media (max-width:980px){.to-top{right:16px;bottom:16px;width:40px;height:40px}}
 
+.nav a .done-dot{width:5px;height:5px;border-radius:50%;background:#B9B7B0;flex:0 0 auto;
+  align-self:center;margin-left:auto;opacity:0;transition:opacity .2s ease}
+.nav a.done .done-dot{opacity:1}
+.nav a.on .done-dot{background:var(--ink)}
+html[data-theme="dark"] .nav a .done-dot{background:#3A3A36}
+html[data-theme="dark"] .nav a.on .done-dot{background:#EDEAE3}
+
 /* reveal */
 .reveal{opacity:0;transform:translateY(12px);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1)}
 .reveal.in{opacity:1;transform:none}
@@ -3432,6 +3439,55 @@ const $ = (s,r)=> (r||document).querySelector(s);
     var t=document.getElementById('main')||document.body;
     if(t && t.focus){ t.setAttribute('tabindex','-1'); t.focus({preventScroll:true}); }
   });
+  update();
+})();
+</script>
+<script>
+/* ---------- penanda bagian yang sudah digulir sampai habis ---------- */
+(function(){
+  'use strict';
+  var KEY='cp-read';
+  var nav=document.getElementById('nav'); if(!nav) return;
+  var links=[].filter.call(nav.children, function(e){ return e.tagName==='A'; });
+  var items=[];
+  links.forEach(function(a){
+    var href=a.getAttribute('href')||'';
+    if(href.indexOf('#s')!==0) return;
+    var sec=document.getElementById(href.slice(1)); if(!sec) return;
+    var dot=document.createElement('span');
+    dot.className='done-dot';
+    a.appendChild(dot);
+    items.push({a:a, sec:sec, id:sec.id});
+  });
+  if(!items.length) return;
+
+  var read={};
+  try{ read=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ read={}; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(read)); }catch(e){} }
+  function paint(it, on){
+    it.a.classList.toggle('done', !!on);
+    if(on){ it.a.title='Sudah dibaca'; } else { it.a.removeAttribute('title'); }
+  }
+  items.forEach(function(it){ if(read[it.id]) paint(it, true); });
+
+  var tick=false;
+  function update(){
+    tick=false;
+    var changed=false;
+    var limit=Math.min(window.innerHeight*0.45, 360);
+    items.forEach(function(it){
+      if(read[it.id]) return;
+      var r=it.sec.getBoundingClientRect();
+      // bagian dianggap selesai bila tepi bawahnya sudah lewat atas layar
+      if(r.bottom < limit && r.top < 0){
+        read[it.id]=1; paint(it, true); changed=true;
+      }
+    });
+    if(changed) save();
+  }
+  window.addEventListener('scroll', function(){
+    if(tick) return; tick=true; requestAnimationFrame(update);
+  }, {passive:true});
   update();
 })();
 </script>
